@@ -260,6 +260,21 @@ body.auth header{display:none}body.auth{display:block}
 .login form{text-align:left;margin-top:16px;display:grid;gap:12px}
 .lgmsg{margin:0;font-size:14px;min-height:20px}.lgmsg:empty{display:none}
 .lglinks{display:flex;justify-content:space-between;gap:10px;margin-top:8px}
+.gpwrap{overflow-x:auto;margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.gpt{min-width:530px;font-size:14px;table-layout:fixed}
+.gpt th{text-align:left;font-size:11px;color:var(--mut);font-weight:600;padding:7px 4px;background:var(--wine2);white-space:nowrap}
+.gpt th.n{text-align:right}
+.gpt td{padding:3px;border-top:1px solid var(--line);vertical-align:middle}
+.gpt input,.gpt select{min-height:36px;padding:5px 6px;font-size:14px;border-radius:8px}
+.gpt select{padding-right:2px}
+.gpt col.gc1{width:104px}.gpt col.gc2{width:62px}.gpt col.gc3{width:62px}.gpt col.gc4{width:88px}.gpt col.gc5{width:78px}.gpt col.gc6{width:96px}.gpt col.gc7{width:30px}
+.gpt th:first-child,.gpt td:first-child{position:sticky;left:0;background:var(--paper);z-index:1;box-shadow:1px 0 0 var(--line)}
+.gpt th:first-child{background:var(--wine2)}
+.gpt .gpv{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;padding:3px 6px;overflow:hidden;text-overflow:ellipsis}
+.gpt .gpv small{display:block;font-size:11px;font-weight:600}
+.gpt .gpv.up{color:#1f8a4c}.gpt .gpv.dn{color:var(--dn)}
+.gpt tfoot td{font-weight:700;background:#fffafb}.gpt tfoot td:first-child{background:#fffafb;padding-left:8px}
+.gpt .x{width:28px;height:36px;font-size:20px}
 </style></head><body>
 <header><div class="wrap"><div class="top"><span class="logo"><svg class="mark" viewBox="0 0 60 46" aria-hidden="true"><rect x="2" y="2" width="56" height="10" rx="5" fill="#7a2e3c"/><g stroke="#dcb955" stroke-width="2.5" stroke-linecap="round"><line x1="6" y1="13" x2="6" y2="27"/><line x1="14" y1="13" x2="14" y2="35"/><line x1="22" y1="13" x2="22" y2="39"/><line x1="30" y1="13" x2="30" y2="41"/><line x1="38" y1="13" x2="38" y2="39"/><line x1="46" y1="13" x2="46" y2="35"/><line x1="54" y1="13" x2="54" y2="27"/></g><g fill="#dcb955"><circle cx="6" cy="29" r="3.5"/><circle cx="14" cy="37" r="3.5"/><circle cx="22" cy="41" r="3.5"/><circle cx="30" cy="42" r="3.5"/><circle cx="38" cy="41" r="3.5"/><circle cx="46" cy="37" r="3.5"/><circle cx="54" cy="29" r="3.5"/></g></svg>Nebu</span><div class="tr"><span class="ht" id="ht"></span>
 <button class="icon" id="sob" hidden aria-label="Sign out" title="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button><button class="icon" id="dl" aria-label="Excel: download or restore" aria-expanded="false" title="Excel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg></button></div></div>
@@ -648,12 +663,14 @@ const SEC={
  gold:()=>`${head(KINDS[4])}<p class="help">Grams you own and today's price per gram.</p>
   ${KARATS.map(k=>`<div class="item"><b class="name">${k}k</b><div class="fields">${F('Grams',decIn('gold.'+k+'.g',S.gold[k].g,'0','Grams of '+k+'k'))}${F('Price per gram (EGP)',decIn('gold.'+k+'.p',S.gold[k].p,'0',k+'k price per gram'))}</div><p class="val" data-v="gold.${k}"></p></div>`).join('')}
   <button class="link" id="fill">Work out 24k and 18k prices from 21k</button>
-  <details class="more" ${S.goldItems.length?'open':''}><summary>My gold pieces · see your profit</summary><p class="help">Optional. Add what you paid for each piece to see if it gained. Your grams above don't change.</p>
-  ${S.goldItems.map(g=>`<div class="item">${nameRow('gp.'+g.id+'.name',g.name,'e.g. Bracelet, 10 g bar','goldItems.'+g.id)}
-   <div class="fields">${F('Karat',`<select data-k="gp.${g.id}.karat">${KARATS.map(k=>`<option value="${k}" ${String(g.karat)===k?'selected':''}>${k}k</option>`).join('')}</select>`)}${F('Grams',decIn('gp.'+g.id+'.grams',g.grams,'0','Grams'))}
-   ${F('I paid in total (EGP)',decIn('gp.'+g.id+'.paid',g.paid,'0','Total paid'))}${F('Making charge per gram',decIn('gp.'+g.id+'.mc',g.mc,'0','Making charge per gram'))}${F('Bought on',`<input type="date" data-k="gp.${g.id}.date" value="${esc(g.date||'')}">`,1)}</div>
-   <p class="val" data-v="gp.${g.id}"></p></div>`).join('')}
-  ${S.goldItems.length>1?'<p class="val" data-v="gp.all"></p>':''}<button class="add" data-new="goldItems">+ Add a piece</button></details>`,
+  <details class="more" ${S.goldItems.length?'open':''}><summary>My gold pieces · see your profit</summary><p class="help">Optional. One line per piece: what you paid in total, and what it's worth today at your gold prices above. Your grams above don't change.</p>
+  ${S.goldItems.length?`<div class="gpwrap"><table class="gpt"><colgroup><col class="gc1"><col class="gc2"><col class="gc3"><col class="gc4"><col class="gc5"><col class="gc6"><col class="gc7"></colgroup><thead><tr><th>Piece</th><th>Karat</th><th class="n">Grams</th><th class="n">Paid (EGP)</th><th class="n">Worth today</th><th class="n">Gain / loss</th><th></th></tr></thead><tbody>
+  ${S.goldItems.map(g=>`<tr><td><input class="name" data-k="gp.${g.id}.name" value="${esc(g.name)}" placeholder="e.g. Bracelet" aria-label="Piece name"></td>
+   <td><select data-k="gp.${g.id}.karat" aria-label="Karat">${KARATS.map(k=>`<option value="${k}" ${String(g.karat)===k?'selected':''}>${k}k</option>`).join('')}</select></td>
+   <td>${decIn('gp.'+g.id+'.grams',g.grams,'0','Grams')}</td><td>${decIn('gp.'+g.id+'.paid',g.paid,'0','Total paid')}</td>
+   <td class="n gpv" data-v="gw.${g.id}"></td><td class="n gpv" data-v="gg.${g.id}"></td><td><button class="x" data-rm="goldItems.${g.id}" aria-label="Remove piece">×</button></td></tr>`).join('')}</tbody>
+  ${S.goldItems.length>1?`<tfoot><tr><td>Total</td><td></td><td class="n gpv" data-v="gw.grams"></td><td class="n gpv" data-v="gw.paid"></td><td class="n gpv" data-v="gw.all"></td><td class="n gpv" data-v="gg.all"></td><td></td></tr></tfoot>`:''}</table></div>`:''}
+  <button class="add" data-new="goldItems">+ Add a piece</button></details>`,
  other:()=>`${head(KINDS[5])}<p class="help">Anything else of value: stocks, a car, land, money someone owes you…</p>
   ${S.others.map(o=>`<div class="item">${nameRow('other.'+o.id+'.name',o.name,'e.g. Stocks, car, money lent','others.'+o.id)}
    <div class="fields">${F('What it\'s worth',decIn('other.'+o.id+'.val',o.val,'0','Value'))}${F('Currency',curSel('other.'+o.id+'.cur',o.cur))}</div><p class="val" data-v="other.${o.id}"></p></div>`).join('')}
@@ -702,6 +719,10 @@ function upd(){$('#ht').innerHTML=view==='savings'?'':`${f0(total())} <span>EGP<
     else if(a==='other'){const x=findIn(S.others,b);v=x&&x.cur!=='EGP'?otherV(x):0}
     else if(a==='sav'){const x=findIn(S.savs,b);txt='';if(x&&num(x.bal)){const now=savNow(x),mi=now*num(x.rate)/1200;txt=(x.pay==='acc'?'':'Worth now ≈ ')+(x.pay==='acc'?f2(r2(now)):f2(r2(now)))+' '+x.cur+(x.cur!=='EGP'?' = '+f0(savV(x))+' EGP':'')+(mi?` · +${f0(mi)} interest a month`:'')}}
     else if(a==='ppl'){const x=findIn(S.people,b);txt='';if(x&&num(x.amt)){const v=pplBal(x);txt=(v>0?'Owes you ':'You owe ')+f2(Math.abs(v))+' '+(x.cur||'EGP')+(x.date?' · since '+dlabel(x.date):'')}}
+    else if(a==='gw'||a==='gg'){const list=b==='all'||b==='grams'||b==='paid'?S.goldItems:[findIn(S.goldItems,b)].filter(Boolean);const now=list.reduce((s2,g)=>s2+num(g.grams)*num((S.gold[g.karat]||{}).p),0),paid=list.reduce((s2,g)=>s2+num(g.paid),0);
+      if(b==='grams')txt=f2(list.reduce((s2,g)=>s2+num(g.grams),0))+' g';else if(b==='paid')txt=f0(paid);
+      else if(a==='gw')txt=now?f0(now):'—';
+      else{const gain=now-paid;e.classList.toggle('up',!!(now&&paid)&&gain>=0);e.classList.toggle('dn',!!(now&&paid)&&gain<0);txt=now&&paid?`${gain>=0?'+':'−'}${f0(Math.abs(gain))}<small>${gain>=0?'+':'−'}${Math.abs(gain/paid*100).toFixed(1)}%</small>`:'—';e.innerHTML=txt;return}}
     else if(a==='gp'){txt='';const list=b==='all'?S.goldItems:[findIn(S.goldItems,b)].filter(Boolean);const now=list.reduce((s2,g)=>s2+num(g.grams)*num((S.gold[g.karat]||{}).p),0),paid=list.reduce((s2,g)=>s2+num(g.paid),0),mc=list.reduce((s2,g)=>s2+num(g.mc)*num(g.grams),0);
       if(now||paid){const gain=now-paid;txt=(b==='all'?'All pieces: ':'')+`Worth ${f0(now)} · paid ${f0(paid)} · ${gain>=0?'gain +':'loss −'}${f0(Math.abs(gain))}${paid?` (${gain>=0?'+':'−'}${Math.abs(gain/paid*100).toFixed(0)}%)`:''}${mc?` · making charge ${f0(mc)} not returned on selling`:''}`}}
     else if(a==='card'){const x=findIn(S.cards,b);txt='';if(x&&(num(x.limit)||num(x.avail))){const o=owedRaw(x);txt=o?`You owe ${f2(o)} ${x.cur}${x.cur!=='EGP'?' = '+f0(cardV(x))+' EGP':''}`:'Nothing owed'}}
