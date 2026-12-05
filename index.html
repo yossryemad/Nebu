@@ -11,6 +11,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 /* VOICE: soft, light personal ledger, simple enough for anyone
 IDEA: a wine-bound passbook: tinted cover panel with the balance, white cards with labelled boxes
@@ -251,10 +254,16 @@ details.bk>summary{cursor:pointer;font:700 19px "Red Hat Display",sans-serif;min
   .pan{break-inside:avoid;border-color:#ddd}
   .dash{gap:10px}
 }
+body.auth header{display:none}body.auth{display:block}
+.login{max-width:400px;margin:8vh auto 40px;background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:28px 24px;text-align:center}
+.login h1{font:800 24px "Red Hat Display",sans-serif;color:var(--wine);margin:10px 0 4px}
+.login form{text-align:left;margin-top:16px;display:grid;gap:12px}
+.lgmsg{margin:0;font-size:14px;min-height:20px}.lgmsg:empty{display:none}
+.lglinks{display:flex;justify-content:space-between;gap:10px;margin-top:8px}
 </style></head><body>
 <header><div class="wrap"><div class="top"><span class="logo"><svg class="mark" viewBox="0 0 60 46" aria-hidden="true"><rect x="2" y="2" width="56" height="10" rx="5" fill="#7a2e3c"/><g stroke="#dcb955" stroke-width="2.5" stroke-linecap="round"><line x1="6" y1="13" x2="6" y2="27"/><line x1="14" y1="13" x2="14" y2="35"/><line x1="22" y1="13" x2="22" y2="39"/><line x1="30" y1="13" x2="30" y2="41"/><line x1="38" y1="13" x2="38" y2="39"/><line x1="46" y1="13" x2="46" y2="35"/><line x1="54" y1="13" x2="54" y2="27"/></g><g fill="#dcb955"><circle cx="6" cy="29" r="3.5"/><circle cx="14" cy="37" r="3.5"/><circle cx="22" cy="41" r="3.5"/><circle cx="30" cy="42" r="3.5"/><circle cx="38" cy="41" r="3.5"/><circle cx="46" cy="37" r="3.5"/><circle cx="54" cy="29" r="3.5"/></g></svg>Nebu</span><div class="tr"><span class="ht" id="ht"></span>
 <button class="icon" id="dl" aria-label="Excel: download or restore" aria-expanded="false" title="Excel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg></button></div></div>
-<div id="dlmenu" hidden><button id="dlx">⬇ Download Excel</button><button id="rsx">⬆ Restore from Excel file</button><input type="file" id="rsfile" accept=".xlsx" hidden><button id="syx" hidden>☁ Sync across devices</button></div>
+<div id="dlmenu" hidden><button id="dlx">⬇ Download Excel</button><button id="rsx">⬆ Restore from Excel file</button><input type="file" id="rsfile" accept=".xlsx" hidden><button id="syx" hidden>☁ Sync across devices</button><button id="sob" hidden>↪ Sign out</button></div>
 <div id="sypanel" hidden><b>Sync across devices</b><p class="help">Type your sync password (NEBU_PIN on Vercel). Use the same one on your phone and computer.</p><input id="sypin" type="password" autocomplete="current-password" placeholder="Password"><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="syon" style="flex:1">Turn on</button><button class="ghost" id="syoff">Turn off</button><button class="ghost" id="syclose">Close</button></div><p class="help" id="symsg"></p></div>
 <nav><a href="#overview" class="wonly">Overview</a><a href="#spend">Spend</a><a href="#savings">Savings</a><a href="#history">History</a><a href="#plan">Plan</a><a href="#zakat">Zakat</a><span class="sep wonly"></span><a href="#reports" class="wonly">Reports</a></nav></div></header>
 <main class="wrap" id="main"><p class="empty">Loading Nebu…</p></main>
@@ -379,7 +388,7 @@ let toastT=null;function toast(msg,undo){const b=$('#toastBox');b.innerHTML=`<di
 const VIEWS=['spend','savings','history','plan','zakat','overview','reports'];
 function route(){let h=location.hash.slice(1);if(h==='home')h='savings';view=VIEWS.includes(h)?h:(isWide()?'overview':'spend');main.dataset.view=view;
   $$('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+view));if(ro){ro.disconnect();ro=null}
-  if(mode==='loading'){main.innerHTML='<p class="empty">Loading Nebu…</p>';return}R[view]();setStatus(lastStatus);upd()}
+  if(mode==='loading'){main.innerHTML='<p class="empty">Loading Nebu…</p>';return}if(mode==='login'){showLogin();return}R[view]();setStatus(lastStatus);upd()}
 addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
 const R={};
 /* form helpers: every box has a label above it */
@@ -1088,6 +1097,42 @@ R.reports=()=>{const ms=rpMonths(rpP),n=ms.length,from=ms[0],to=ms[n-1],inP=d=>d
 main.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.rp){rpP=d.rp;route()}else if(d.rprint){window.print()}else if(d.rxls){exportXlsx()}});
 {let rt=null,was=isWide();addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{const w=isWide();if(w!==was||view==='overview'||view==='reports'){was=w;if(!$('input:focus,select:focus,textarea:focus'))route()}},200)})}
+/* ---------- accounts (Firebase: email sign-in + private cloud data) ---------- */
+const FB={apiKey:'AIzaSyBZlQxYvHfwhFYRzJNVyeJaj9z58gFs8XU',authDomain:'nebu-11.firebaseapp.com',projectId:'nebu-11',storageBucket:'nebu-11.firebasestorage.app',messagingSenderId:'577190014233',appId:'1:577190014233:web:6c05b51a8ab7cfd518e988'};
+const fbOn=()=>!!(FB.apiKey&&window.firebase&&/^https?:/.test(location.protocol)&&!(window.claude&&window.claude.use));
+let fbApp=null;
+function fbInit(){if(!fbApp){fbApp=firebase.initializeApp(FB);try{firebase.firestore().enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}}return fbApp}
+const fbUser=()=>new Promise(res=>{const un=firebase.auth().onAuthStateChanged(u=>{un();res(u)})});
+function readDocs(qs){let w=null,tx=[];qs.docs.forEach(d=>{const v=JSON.parse(JSON.stringify(d.data()||{}));if(d.id==='wallet')w=v;else if(d.id.startsWith('tx_')&&Array.isArray(v.tx))tx=tx.concat(v.tx)});
+  if(!w)return null;const s=load(Object.assign(w,{tx:(w.tx||[]).concat(tx)}));const seen=new Set();s.tx=s.tx.filter(t=>t&&!seen.has(t.id)&&seen.add(t.id));s.tx.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);return{s,w}}
+async function fbLoad(u){const c=firebase.firestore().collection('users/'+u.uid+'/data');
+  const qs=await Promise.race([c.get(),new Promise((_,rej)=>setTimeout(()=>rej('timeout'),15000))]),got=readDocs(qs);
+  if(got){needMig=(got.w.v||0)<5;S=got.s}
+  else{let l=null;try{l=localStorage.getItem('mymoney')}catch(e){}if(l){try{S=load(JSON.parse(l));S.tx.forEach(t=>markTx(t.d));needMig=true;setTimeout(()=>toast('Your data on this device was copied to your account'),800)}catch(e){}}}
+  col=c;ref=c.doc('wallet');mode='db';fbEmail=u.email||''}
+let fbEmail='';
+async function fbRefresh(){if(mode!=='db'||!fbOn()||!col||dirtyM.size||/Saving/.test(lastStatus))return;if($('input:focus,select:focus,textarea:focus'))return;
+  try{const got=readDocs(await col.get({source:'server'}));if(!got)return;const a=JSON.stringify(got.s),b=JSON.stringify(S);if(a!==b){S=got.s;const y=scrollY;route();scrollTo(0,y)}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')fbRefresh()});
+const AUTH_ERR={'auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'No account with this email. Tap Create account.','auth/email-already-in-use':'This email already has an account. Sign in instead.','auth/weak-password':'Use at least 6 characters for the password.','auth/invalid-email':'Check the email address.','auth/too-many-requests':'Too many tries. Wait a few minutes and try again.','auth/network-request-failed':'No internet connection.','auth/missing-password':'Type your password.'};
+function showLogin(){document.body.classList.add('auth');let m='in';
+  const draw=(msg,ok)=>{main.innerHTML=`<div class="login"><svg class="mark" viewBox="0 0 60 46" aria-hidden="true" style="width:64px;height:49px">${$('.logo .mark').innerHTML}</svg>
+   <h1>${m==='up'?'Create your Nebu account':m==='reset'?'Reset your password':'Sign in to Nebu'}</h1>
+   <p class="help">${m==='up'?'Your money stays private to you and syncs on every device you sign in on.':m==='reset'?'Type your email. We will send you a link to set a new password.':'Use the same email and password on your phone and computer.'}</p>
+   <form id="lgf">${F('Email',`<input id="lgE" type="email" autocomplete="email" required value="${esc(($('#lgE')||{}).value||'')}">`,1)}
+   ${m!=='reset'?F('Password',`<input id="lgP" type="password" autocomplete="${m==='up'?'new-password':'current-password'}" minlength="6" required>`,1):''}
+   ${m==='up'?F('Password again',`<input id="lgP2" type="password" autocomplete="new-password" minlength="6" required>`,1):''}
+   <p class="lgmsg ${ok?'up':'dn'}" role="status">${msg||''}</p>
+   <button class="btn wide" type="submit">${m==='up'?'Create account':m==='reset'?'Send reset link':'Sign in'}</button></form>
+   <div class="lglinks">${m==='in'?'<button class="link" data-lg="reset">Forgot password?</button><button class="link" data-lg="up">Create account</button>':'<button class="link" data-lg="in">← Back to sign in</button>'}</div></div>`;
+   $('#lgf').onsubmit=async e=>{e.preventDefault();const em=$('#lgE').value.trim(),pw=$('#lgP')&&$('#lgP').value,bt=$('#lgf .btn');
+     if(m==='up'&&pw!==$('#lgP2').value){draw('The two passwords are not the same.');return}
+     bt.disabled=true;bt.textContent='Please wait…';
+     try{if(m==='reset'){await firebase.auth().sendPasswordResetEmail(em);m='in';draw('Check your email (and spam folder) for the reset link.',1);$('#lgE').value=em;return}
+       if(m==='up')await firebase.auth().createUserWithEmailAndPassword(em,pw);else await firebase.auth().signInWithEmailAndPassword(em,pw);location.reload()}
+     catch(err){draw(AUTH_ERR[err.code]||('Could not do that ('+(err.code||err.message)+')'));$('#lgE').value=em}};
+   main.querySelectorAll('[data-lg]').forEach(b=>b.onclick=()=>{const em=$('#lgE').value;m=b.dataset.lg;draw();$('#lgE').value=em;$('#lgE').focus()})};
+  draw()}
 (async()=>{const slow=setTimeout(()=>setStatus('Still connecting…'),10000);
   try{const use=window.claude&&window.claude.use;const db=use?await claude.use('db'):null,user=use?await claude.use('user'):null;
     const id=user?await user.id():null;
@@ -1098,6 +1143,8 @@ main.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
       const seen=new Set();S.tx=S.tx.filter(t=>t&&!seen.has(t.id)&&seen.add(t.id));S.tx.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);
       if(w&&w.stocks)S.tx.forEach(t=>markTx(t.d));
       col=c;ref=c.doc('wallet');mode='db'}}catch(e){ref=null}
+  if(!ref&&fbOn()){try{fbInit();const u=await fbUser();if(!u){clearTimeout(slow);mode='login';showLogin();return}await fbLoad(u);
+    const so=$('#sob');so.hidden=false;so.textContent='↪ Sign out ('+fbEmail+')';so.onclick=()=>firebase.auth().signOut().then(()=>location.reload())}catch(e){ref=null;col=null;setTimeout(()=>toast('Could not reach your account. Using this device only.'),500)}}
   if(!ref){mode='local';try{const l=localStorage.getItem('mymoney');if(l)S=load(JSON.parse(l))}catch(e){}}
   clearTimeout(slow);lastStatus=mode==='db'?'Private to you · saves as you type':syncPin()?'Syncing…':'Saved on this device only';if(payouts()||needMig)save();route();
   if(mode==='local'&&/^https?:/.test(location.protocol)){$('#syx').hidden=false;syncStart()}})();
