@@ -186,12 +186,77 @@ details.bk>summary{cursor:pointer;font:700 19px "Red Hat Display",sans-serif;min
 .presets button{background:var(--wine2);border:0;border-radius:99px;padding:7px 12px;font:600 13px "Red Hat Text",sans-serif;color:var(--ink);cursor:pointer;min-height:36px}
 @media(max-width:420px){nav a{font-size:13px}.ht{font-size:14px}}
 @media(prefers-reduced-motion:no-preference){.bar i,.meter i{transition:width .3s}}
+/* ---------- WEB (wide screens): sidebar + dashboard ---------- */
+.wonly{display:none}
+.dash{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;margin-top:14px}
+.pan{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px 18px;grid-column:span 12}
+.pan h3{font:700 16px "Red Hat Display",sans-serif;margin:0 0 2px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pan h3 .link{font-size:13px;min-height:0;padding:0}
+.s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
+.kp small{display:block;color:var(--mut);font-size:13px}.kp b{display:block;font:800 26px/1.15 "Red Hat Display",sans-serif;font-variant-numeric:tabular-nums;margin:4px 0 2px;white-space:nowrap}
+.kp b span{font-size:.5em;color:var(--mut);font-weight:700}
+.kp.main{background:linear-gradient(135deg,var(--wine) 0%,#9b4456 100%);color:#fff;border:0}.kp.main small,.kp.main b span{color:#f3d6dc}.kp.main .up{color:#bfe7f7}.kp.main .dn{color:#ffc2d0}
+.wfig{position:relative;width:100%}.wfig svg{display:block;width:100%}
+.dn2{display:flex;gap:16px;align-items:center}.dn2 svg{flex:none}
+.lrow{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px;align-items:center}.lrow:last-child{border-bottom:0}
+.lrow .tt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lrow small{color:var(--mut);font-size:12px}
+.rtab{width:100%;border-collapse:collapse;font-size:14px}
+.rtab th{text-align:left;color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding:8px 6px;border-bottom:2px solid var(--line)}
+.rtab td{padding:8px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.rtab th.n,.rtab td.n{text-align:right}
+.rtab tr:hover td{background:#fff6f7}
+.rhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-top:12px}
+.rhead h1{font:800 28px "Red Hat Display",sans-serif;margin:0;color:var(--wine)}
+.rhead p{margin:2px 0 0;color:var(--mut)}
+.ract{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-block;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:700}
+.pill.up{background:var(--sky2)}.pill.dn{background:var(--rose2)}
+.wkd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px;text-align:center}
+.wkd div{border-radius:10px;padding:10px 2px;font-size:12px;color:var(--ink)}.wkd b{display:block;font-size:14px}
+.cols2{columns:2;column-gap:28px}.cols2>section{break-inside:avoid}
+.spgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr);gap:24px;align-items:start}
+.spgrid>div>section{border-bottom:0;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-top:14px}
+.spgrid>div>section:empty{display:none}
+@media(min-width:1024px){
+  .wonly{display:block}
+  header{align-self:start}
+  .ract .seg button{white-space:nowrap}
+  body{display:grid;grid-template-columns:236px minmax(0,1fr)}
+  header{position:sticky;top:0;height:100vh;border-bottom:0;border-right:1px solid var(--line);background:var(--paper);overflow:auto}
+  header .wrap{max-width:none;padding:18px 14px;margin:0}
+  header .top{flex-direction:column;align-items:flex-start;gap:14px;padding:0 6px}
+  header .tr{width:100%;justify-content:space-between}
+  .ht{font-size:18px}
+  nav{flex-direction:column;gap:4px;padding:18px 0}
+  nav a{text-align:left;padding:11px 14px;border-radius:12px;font-size:15px;flex:none}
+  nav a:hover:not(.on){background:var(--wine2);color:var(--wine)}
+  nav .sep{height:1px;background:var(--line);margin:8px 6px}
+  #dlmenu{left:14px;right:auto;top:100px}
+  #sypanel{left:14px;right:auto;width:360px;top:100px}
+  main.wrap{max-width:1320px;width:100%;margin:0 auto;padding:6px 32px 48px}
+  #status{text-align:right}
+  .big{font-size:56px}
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .fig{min-height:340px}
+  .toast{left:calc(50% + 118px)}
+}
+@media(min-width:1400px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1023px){.s3,.s4,.s5,.s6,.s7,.s8{grid-column:span 12}.cols2{columns:1}.spgrid{display:block}}
+@media(min-width:640px) and (max-width:1023px){.s3{grid-column:span 6}}
+@media print{
+  header,#toastBox,.noprint,#status{display:none!important}
+  body{display:block;background:#fff}
+  main.wrap{max-width:none;padding:0}
+  .pan{break-inside:avoid;border-color:#ddd}
+  .dash{gap:10px}
+}
 </style></head><body>
 <header><div class="wrap"><div class="top"><span class="logo"><svg class="mark" viewBox="0 0 60 46" aria-hidden="true"><rect x="2" y="2" width="56" height="10" rx="5" fill="#7a2e3c"/><g stroke="#dcb955" stroke-width="2.5" stroke-linecap="round"><line x1="6" y1="13" x2="6" y2="27"/><line x1="14" y1="13" x2="14" y2="35"/><line x1="22" y1="13" x2="22" y2="39"/><line x1="30" y1="13" x2="30" y2="41"/><line x1="38" y1="13" x2="38" y2="39"/><line x1="46" y1="13" x2="46" y2="35"/><line x1="54" y1="13" x2="54" y2="27"/></g><g fill="#dcb955"><circle cx="6" cy="29" r="3.5"/><circle cx="14" cy="37" r="3.5"/><circle cx="22" cy="41" r="3.5"/><circle cx="30" cy="42" r="3.5"/><circle cx="38" cy="41" r="3.5"/><circle cx="46" cy="37" r="3.5"/><circle cx="54" cy="29" r="3.5"/></g></svg>Nebu</span><div class="tr"><span class="ht" id="ht"></span>
 <button class="icon" id="dl" aria-label="Excel: download or restore" aria-expanded="false" title="Excel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg></button></div></div>
 <div id="dlmenu" hidden><button id="dlx">⬇ Download Excel</button><button id="rsx">⬆ Restore from Excel file</button><input type="file" id="rsfile" accept=".xlsx" hidden><button id="syx" hidden>☁ Sync across devices</button></div>
 <div id="sypanel" hidden><b>Sync across devices</b><p class="help">Type the password you set as NEBU_PIN on Vercel. Use the same one on your phone and computer.</p><input id="sypin" type="password" autocomplete="current-password" placeholder="Password"><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="syon" style="flex:1">Turn on</button><button class="ghost" id="syoff">Turn off</button><button class="ghost" id="syclose">Close</button></div><p class="help" id="symsg"></p></div>
-<nav><a href="#spend">Spend</a><a href="#savings">Savings</a><a href="#history">History</a><a href="#plan">Plan</a><a href="#zakat">Zakat</a></nav></div></header>
+<nav><a href="#overview" class="wonly">Overview</a><a href="#spend">Spend</a><a href="#savings">Savings</a><a href="#history">History</a><a href="#plan">Plan</a><a href="#zakat">Zakat</a><span class="sep wonly"></span><a href="#reports" class="wonly">Reports</a></nav></div></header>
 <main class="wrap" id="main"><p class="empty">Loading Nebu…</p></main>
 <div id="toastBox"></div>
 <script>
@@ -311,8 +376,8 @@ async function syncStart(){if(!syncPin())return;try{if(isPending())await push([]
 let toastT=null;function toast(msg,undo){const b=$('#toastBox');b.innerHTML=`<div class="toast" role="status"><span>${esc(msg)}</span>${undo?'<button id="undoBtn">Undo</button>':''}</div>`;
   if(undo)$('#undoBtn').onclick=()=>{undo();b.innerHTML=''};clearTimeout(toastT);toastT=setTimeout(()=>b.innerHTML='',6000)}
 
-const VIEWS=['spend','savings','history','plan','zakat'];
-function route(){let h=location.hash.slice(1);if(h==='home')h='savings';view=VIEWS.includes(h)?h:'spend';
+const VIEWS=['spend','savings','history','plan','zakat','overview','reports'];
+function route(){let h=location.hash.slice(1);if(h==='home')h='savings';view=VIEWS.includes(h)?h:(isWide()?'overview':'spend');main.dataset.v=view;
   $$('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+view));if(ro){ro.disconnect();ro=null}
   if(mode==='loading'){main.innerHTML='<p class="empty">Loading Nebu…</p>';return}R[view]();setStatus(lastStatus);upd()}
 addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
@@ -331,7 +396,7 @@ function quickPicks(){const m={};S.tx.filter(t=>t.type==='out'&&!t.auto&&!t.pre)
   return Object.values(m).filter(x=>x.n>1&&accOf(x.t.acc)).sort((a,b)=>b.n-a.n).slice(0,5).map(x=>x.t)}
 let spendTab=null;
 const STABS=[['pay','To pay'],['add','Add'],['recent','Recent'],['budget','Budget'],['presets','Presets']];
-R.spend=()=>{if(!T.date)T.date=today();const nd=dueList().length;if(!spendTab||spendTab==='report')spendTab=nd?'pay':'add';
+R.spend=()=>{if(!T.date)T.date=today();if(isWide()){main.innerHTML=`<p id="status"></p><div class="hero" id="shero"></div><div class="spgrid"><div><section id="txform"></section><section id="txlist"></section></div><div><section id="due"></section><section id="budget"></section><section id="prebud"></section><section id="presets"></section></div></div>`;renderDue();renderForm();renderTxList();renderPreBudget();renderBudget();renderPresets();renderSHero();return}const nd=dueList().length;if(!spendTab||spendTab==='report')spendTab=nd?'pay':'add';
   const body={pay:'<section id="due"></section>',add:'<section id="txform"></section>',recent:'<section id="txlist"></section>',report:'<section id="report"></section>',budget:'<section id="budget"></section><section id="prebud"></section>',presets:'<section id="presets"></section>'}[spendTab];
   main.innerHTML=`<p id="status"></p><div class="hero" id="shero"></div>
   <div class="stabs" role="tablist">${STABS.map(([k,t])=>`<button role="tab" aria-selected="${spendTab===k}" class="${spendTab===k?'on':''}" data-stab="${k}">${t}${k==='pay'&&nd?` <span class="badge">${nd}</span>`:''}</button>`).join('')}</div>${body}`;
@@ -602,7 +667,7 @@ function arrangeHtml(){return `<div class="item" id="arr"><b>Arrange sections</b
   <input type="checkbox" class="ashow" data-ashow="${k}" ${S.hide.includes(k)?'':'checked'} aria-label="Show ${x.t}"><button class="x" data-amove="${k}|-1" aria-label="Move up" ${i?'':'disabled'}>↑</button><button class="x" data-amove="${k}|1" aria-label="Move down" ${i<S.order.length-1?'':'disabled'}>↓</button></div>`}).join('')}</div>
   <button class="btn wide" data-arrok="1">Done</button></div>`}
 R.savings=()=>{const L=S.layout,ALL=shown();let body='';if(ALL.length&&!ALL.some(x=>x.k===tab))tab=ALL[0].k;
-  if(L==='list')body=ALL.map(x=>`<section>${SEC[x.k]()}</section>`).join('');
+  if(L==='list')body=(isWide()?'<div class="cols2">':'')+ALL.map(x=>`<section>${SEC[x.k]()}</section>`).join('')+(isWide()?'</div>':'');
   else if(L==='tabs')body=`<div class="chips" role="tablist">${ALL.map(x=>`<button class="chip ${tab===x.k?'on':''}" data-tab="${x.k}" role="tab" aria-selected="${tab===x.k}"><span><b class="dot" style="background:${x.c}"></b>${x.s}</span><small data-sub="${x.k}"></small></button>`).join('')}</div><section>${SEC[tab]()}</section>`;
   else body=`<div class="grid">${ALL.map(x=>`<details class="card" data-card="${x.k}" style="--c:${x.c}" ${openCards.has(x.k)?'open':''}><summary><b>${x.s}</b><span class="v ${x.k==='card'?'dn':''}" data-sub="${x.k}"></span><small>${openCards.has(x.k)?'Tap to close':'Tap to edit'}</small></summary><section>${SEC[x.k]()}</section></details>`).join('')}</div>`;
   main.innerHTML=`<p id="status"></p><div class="hero" id="hero"></div>
@@ -920,6 +985,109 @@ function dragList(list){let row=null,startY=0,ph=null;
     const cur=row.getBoundingClientRect();list.insertBefore(row,before);const nb=row.getBoundingClientRect();startY+=nb.top-cur.top;row.style.transform=`translateY(${e.clientY-startY}px)`});
   const end=()=>{if(!row)return;row.style.transform='';row.classList.remove('drag');row=null;S.order=[...list.querySelectorAll('.arow')].map(r=>r.dataset.ak);commit();route()};
   list.addEventListener('pointerup',end);list.addEventListener('pointercancel',end)}
+/* ---------- WEB: overview & reports (wide screens) ---------- */
+function isWide(){return matchMedia('(min-width:1024px)').matches}
+const mTot=(pred)=>{let out=0,inc=0;const byC={},byA={},byW=[0,0,0,0,0,0,0];S.tx.forEach(t=>{if(!pred(t.d))return;const v=txEgp(t);
+  if(t.type==='out'){out+=v;byC[t.cat]=(byC[t.cat]||0)+v;byA[t.acc]=(byA[t.acc]||0)+v;byW[pd(t.d).getDay()]+=v}else if(t.type==='in')inc+=v});return{out,inc,byC,byA,byW}};
+const histAt=d=>{let r=null;for(const h of S.hist){if(h.d<=d)r=h;else break}return r};
+const pct=(a,b)=>b?(a-b)/Math.abs(b)*100:null;
+const chgTxt=(p,good)=>p==null?'':`<span class="pill ${(p>=0)===good?'up':'dn'}">${p>=0?'▲':'▼'} ${Math.abs(p).toFixed(0)}%</span>`;
+const sgn=n=>(n<0?'−':'')+f0(Math.abs(n));
+function donutSvg(parts,size,center,sub){const tot=parts.reduce((a,p)=>a+p.v,0),r=size/2-12,c=2*Math.PI*r;let off=0;
+  const arcs=tot>0?parts.filter(p=>p.v>0).map(p=>{const l=p.v/tot*c,s=`<circle r="${r}" cx="${size/2}" cy="${size/2}" fill="none" stroke="${p.c}" stroke-width="20" stroke-dasharray="${Math.max(0,l-2)} ${c}" stroke-dashoffset="${-off}" transform="rotate(-90 ${size/2} ${size/2})"><title>${esc(p.n)}: ${f0(p.v)}</title></circle>`;off+=l;return s}).join(''):`<circle r="${r}" cx="${size/2}" cy="${size/2}" fill="none" stroke="var(--wine2)" stroke-width="20"/>`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img">${arcs}<text x="50%" y="${size/2-2}" text-anchor="middle" style="font:800 17px 'Red Hat Display',sans-serif;fill:var(--ink)">${center||''}</text><text x="50%" y="${size/2+16}" text-anchor="middle" class="tk">${sub||''}</text></svg>`}
+function lineSvg(W,H,pts,opt){opt=opt||{};if(pts.length<2)return `<p class="empty" style="padding:${H/3}px 0">${opt.empty||'Not enough data yet.'}</p>`;
+  const L=6,R=10,T=24,B=26,vs=pts.map(p=>p.v);let mn=Math.min(...vs),mx=Math.max(...vs);if(mn===mx){mn-=Math.abs(mn)*.05+1;mx+=Math.abs(mx)*.05+1}
+  const t0=+pd(pts[0].d),t1=+pd(pts[pts.length-1].d),x=p=>L+(t1===t0?.5:(+pd(p.d)-t0)/(t1-t0))*(W-L-R),y=v=>T+(1-(v-mn)/(mx-mn))*(H-T-B);
+  const line=pts.map((p,i)=>(i?'L':'M')+x(p).toFixed(1)+','+y(p.v).toFixed(1)).join(''),last=pts[pts.length-1],gid='g'+Math.random().toString(36).slice(2,7);
+  return `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a2e3c" stop-opacity=".2"/><stop offset="1" stop-color="#7cc4e4" stop-opacity="0"/></linearGradient></defs>
+   <line x1="${L}" x2="${W-R}" y1="${y(mx)}" y2="${y(mx)}" class="gl"/><line x1="${L}" x2="${W-R}" y1="${y(mn)}" y2="${y(mn)}" class="gl"/>
+   <text x="${L}" y="${y(mx)-7}" class="tk">${f0(mx)}</text><text x="${L}" y="${y(mn)-7}" class="tk">${f0(mn)}</text>
+   <path d="${line}L${x(last)},${H-B}L${x(pts[0])},${H-B}Z" fill="url(#${gid})"/><path d="${line}" fill="none" stroke="#7a2e3c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+   <circle cx="${x(last)}" cy="${y(last.v)}" r="4.5" fill="#7a2e3c"/>
+   <text x="${L}" y="${H-8}" class="tk">${dlabel(pts[0].d)}</text><text x="${W-R}" y="${H-8}" class="tk" text-anchor="end">${dlabel(last.d)}</text></svg>`}
+function barsSvg(W,H,labels,series,net){const n=labels.length;if(!n)return'';const L=50,R=10,T=14,B=28,all=series.flatMap(s=>s.vals).concat(net||[]);
+  let mx=Math.max(0,...all),mn=Math.min(0,...all);if(mx===mn)mx=mn+1;const y=v=>T+(1-(v-mn)/(mx-mn))*(H-T-B),gw=(W-L-R)/n,bw=Math.min(28,gw*.7/series.length);
+  const ticks=[mn,mn+(mx-mn)/2,mx].map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" class="gl"/><text x="${L-6}" y="${y(v)+4}" class="tk" text-anchor="end">${Math.abs(v)>=1e3?sgn(v/1e3)+'k':sgn(v)}</text>`).join('');
+  const bars=labels.map((lb,i)=>{const cx=L+gw*i+gw/2,x0=cx-bw*series.length/2;return series.map((s,j)=>{const v=s.vals[i]||0,y1=y(Math.max(0,v)),h=Math.abs(y(v)-y(0));
+    return `<rect x="${x0+j*bw+1}" y="${y1}" width="${bw-2}" height="${Math.max(h,v?1:0)}" rx="3" fill="${s.c}"><title>${esc(lb)} · ${s.n}: ${f0(v)}</title></rect>`}).join('')+`<text x="${cx}" y="${H-8}" class="tk" text-anchor="middle">${esc(lb)}</text>`}).join('');
+  const nl=net?`<path d="${net.map((v,i)=>(i?'L':'M')+(L+gw*i+gw/2).toFixed(1)+','+y(v).toFixed(1)).join('')}" fill="none" stroke="#dcb955" stroke-width="2.5"/>${net.map((v,i)=>`<circle cx="${L+gw*i+gw/2}" cy="${y(v)}" r="3.5" fill="#dcb955"><title>${esc(labels[i])} · saved: ${sgn(v)}</title></circle>`).join('')}`:'';
+  return `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img">${ticks}<line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--wine3)"/>${bars}${nl}</svg>`}
+const spark=(vals,c)=>{const W=90,H=24,mx=Math.max(...vals,1);return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${vals.map((v,i)=>{const bw=W/vals.length,h=v/mx*(H-2);return `<rect x="${i*bw+1}" y="${H-h}" width="${Math.max(1,bw-2)}" height="${h}" rx="1.5" fill="${c}"/>`}).join('')}</svg>`};
+const pw=id=>{const e=$(id);return e?Math.max(260,e.clientWidth):600};
+const txRow=t=>{const a=accOf(t.acc),b=t.to?accOf(t.to):null,v=txEgp(t);return `<div class="lrow"><span class="dot" style="background:${t.type==='move'?'#8a7279':catCol(t.cat)}"></span><span class="tt"><b style="font-weight:600">${esc(t.note||t.cat||'Move')}</b><br><small>${dlabel(t.d)} · ${t.type==='move'?esc((a?a.label:'')+' → '+(b?b.label:'')):esc(t.cat)+' · '+esc(a?a.label:'')}</small></span><span class="n ${t.type==='in'?'up':t.type==='out'?'':'mut'}">${t.type==='in'?'+':t.type==='out'?'−':''}${f0(v)}</span></div>`};
+
+R.overview=()=>{const k=byKind(),a=assets(k),t=netOf(k),usd=rate('USD'),p24=num(S.gold[24].p),c=pcalc();
+  const m=ym(),pm=shiftM(m,-1),dd=today().slice(8),cur=mTot(d=>d.startsWith(m)),prevSame=mTot(d=>d.startsWith(pm)&&d.slice(8)<=dd),prevAll=mTot(d=>d.startsWith(pm));
+  const ago=histAt(ymd(new Date(Date.now()-30*864e5))),dch=ago?t-ago.t:null;
+  const cats=Object.entries(cur.byC).sort((x,y)=>y[1]-x[1]),dl=dueList(),lims=CATS_OUT.filter(x=>num(S.catBud[x])>0);
+  const accs=accounts().filter(x=>Math.abs(x.bal)>0.004).map(x=>({...x,egp:x.bal*unitRate(x.id)})).sort((x,y)=>Math.abs(y.egp)-Math.abs(x.egp));
+  const goals=[...S.plan.goal.map(g=>({n:g.name||'Goal',have:num(g.saved),need:num(g.target),st:gcalc(g,c)})),...S.wish.map(w=>({n:(w.name||'Wish')+' (wish)',have:num(w.saved),need:num(w.price),st:wishStat(w,c)}))].filter(g=>g.need);
+  const kparts=KINDS.map(x=>({n:x.s,v:Math.max(0,k[x.k]),c:x.c}));
+  main.innerHTML=`<p id="status"></p>
+  <div class="rhead"><div><h1>Hello 👋</h1><p>${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p></div>
+   <div class="ract"><a class="btn" href="#spend" style="text-decoration:none;display:inline-flex;align-items:center">+ Add spending</a><a class="ghost" href="#reports" style="text-decoration:none;display:inline-flex;align-items:center">Full report</a></div></div>
+  <div class="dash">
+   <div class="pan kp main s3"><small>Net worth</small><b>${sgn(t)} <span>EGP</span></b><small>${usd?'≈ '+f0(t/usd)+' USD':''}${p24?' · '+f2(Math.round(t/p24*10)/10)+' g gold':''}</small><small style="margin-top:4px">${dch==null?'Change shows after 30 days of history':`<span class="${dch>=0?'up':'dn'}">${dch>=0?'▲':'▼'} ${f0(Math.abs(dch))}</span> in 30 days`}</small></div>
+   <div class="pan kp s3"><small>Spent in ${monthName(m).split(' ')[0]}</small><b>${f0(cur.out)} <span>EGP</span></b><small>${prevSame.out?chgTxt(pct(cur.out,prevSame.out),false)+' vs same days last month':'No data for last month'}</small><small>${budTotal()?f0(Math.max(0,budTotal()-cur.out))+' left of '+f0(budTotal())+' budget':''}</small></div>
+   <div class="pan kp s3"><small>Income this month</small><b>${f0(cur.inc)} <span>EGP</span></b><small>${cur.inc?`<span class="${cur.inc-cur.out>=0?'up':'dn'}">${cur.inc-cur.out>=0?'Saved '+f0(cur.inc-cur.out):'Short '+f0(cur.out-cur.inc)}</span>`:'None recorded yet'}</small><small>Last month: ${f0(prevAll.inc)} in · ${f0(prevAll.out)} out</small></div>
+   <div class="pan kp s3"><small>Emergency money</small><b>${c.me?c.efm.toFixed(1):'—'} <span>months</span></b><small>Cash + banks: ${f0(c.liquid)} EGP</small><small>${c.me?'Target '+f2(num(S.plan.ef)||6)+' months':'Add bills in Plan to see this'}</small></div>
+
+   <div class="pan s8"><h3>Net worth over time <a class="link" href="#history">History →</a></h3><div class="wfig" id="ovLine"></div></div>
+   <div class="pan s4"><h3>What you own</h3><div class="dn2">${donutSvg(kparts,150,a?f0(a/1000)+'k':'0','EGP')}<div style="flex:1">${KINDS.filter(x=>k[x.k]>0).map(x=>`<div class="lrow"><span><b class="dot" style="background:${x.c}"></b>${x.s}</span><span class="n">${f0(k[x.k])} <small>${Math.round(k[x.k]/a*100)}%</small></span></div>`).join('')||'<p class="help">Add your money in Savings.</p>'}${k.card?`<div class="lrow"><span><b class="dot" style="background:${CARD.c}"></b>Cards owed</span><span class="n dn">−${f0(k.card)}</span></div>`:''}${k.iowe?`<div class="lrow"><span><b class="dot" style="background:#5a9e8f"></b>I owe</span><span class="n dn">−${f0(k.iowe)}</span></div>`:''}</div></div></div>
+
+   <div class="pan s4"><h3>Spending this month <a class="link" href="#reports">Report →</a></h3>${cats.length?cats.slice(0,8).map(([cn,v])=>`<div class="bud" style="margin-top:9px"><div class="r1" style="justify-content:space-between;font-size:14px"><span><b class="dot" style="background:${catCol(cn)}"></b>${esc(cn)}</span><span class="n">${f0(v)} <small class="mut">${Math.round(v/cur.out*100)}%</small></span></div><div class="meter" style="height:7px;margin-top:4px"><i style="width:${v/cats[0][1]*100}%;background:${catCol(cn)}"></i></div></div>`).join(''):'<p class="empty">Nothing spent yet this month.</p>'}</div>
+   <div class="pan s4"><h3>Latest <a class="link" href="#spend">All →</a></h3>${S.tx.length?S.tx.slice(0,8).map(txRow).join(''):'<p class="empty">No entries yet.</p>'}</div>
+   <div class="pan s4"><h3>To pay ${dl.length?`<span class="badge">${dl.length}</span>`:''}</h3>${dl.length?dl.slice(0,6).map(({p,ds,key})=>`<div class="lrow"><span class="tt">${esc(p.name||'Preset')}<br><small>${ds===today()?'Today':'Missed '+dlabel(ds)}</small></span><span class="n">${f0(num(p.amt))}</span><button class="btn" style="min-height:34px;padding:4px 12px;font-size:13px" data-dueadd="${key}">Paid</button></div>`).join(''):`<p class="help" style="margin-top:6px">${S.pre.length?'All done for today ✓':'No presets yet. Set them up in Spend.'}</p>`}
+    ${lims.length?`<h3 style="margin-top:16px">Budgets</h3>${lims.map(cn=>{const sp=cur.byC[cn]||0,l=num(S.catBud[cn]),o=sp>l;return `<div style="margin-top:8px;font-size:13px"><div class="r1" style="justify-content:space-between"><span>${esc(cn)}</span><span class="n ${o?'dn':'mut'}">${f0(sp)} / ${f0(l)}</span></div><div class="meter" style="height:7px;margin-top:3px"><i class="${o?'over':''}" style="width:${Math.min(100,sp/l*100)}%"></i></div></div>`}).join('')}`:''}</div>
+
+   <div class="pan s6"><h3>Accounts <a class="link" href="#savings">Edit →</a></h3>${accs.length?`<table class="rtab"><tr><th>Account</th><th class="n">Balance</th><th class="n">In EGP</th></tr>${accs.map(x=>`<tr><td><b class="dot" style="background:${(ALL.find(z=>z.k===x.k)||CARD).c}"></b>${esc(x.label)}</td><td class="n">${f2(x.bal)} <small class="mut">${esc(x.unit)}</small></td><td class="n ${x.egp<0?'dn':''}">${sgn(x.egp)}</td></tr>`).join('')}</table>`:'<p class="empty">No accounts yet.</p>'}</div>
+   <div class="pan s6"><h3>Goals & wishlist <a class="link" href="#plan">Plan →</a></h3>${goals.length?goals.map(g=>`<div style="margin-top:12px"><div class="r1" style="justify-content:space-between;font-size:14px"><b style="font-weight:600">${esc(g.n)}</b><span class="n">${f0(g.have)} / ${f0(g.need)}</span></div><div class="meter"><i style="width:${Math.min(100,g.have/g.need*100)}%;background:${g.st.st==='bad'?'var(--dn)':g.st.st==='ok'?'var(--sky)':'#dcb955'}"></i></div><p class="small mut" style="margin:3px 0 0">${esc(g.st.head||'')}${g.st.head?' · ':''}${Math.round(g.have/g.need*100)}% there</p></div>`).join(''):'<p class="empty">Add goals or wishes in Plan.</p>'}</div>
+  </div>`;
+  const lf=$('#ovLine');if(lf){const pts=S.hist.filter(h=>h.d>=ymd(new Date(Date.now()-365*864e5))).map(h=>({d:h.d,v:h.t}));lf.innerHTML=lineSvg(pw('#ovLine'),230,pts,{empty:'The chart appears after two days of entries.'})}};
+
+let rpP='6';
+const RPS=[['1','This month'],['3','3 months'],['6','6 months'],['12','12 months'],['y','This year'],['all','All time']];
+function rpMonths(p){const m=ym();let n=p==='y'?+m.slice(5):p==='all'?0:+p;
+  if(p==='all'){const first=S.tx.length?S.tx[S.tx.length-1].d.slice(0,7):m;n=1;let x=first;while(x<m&&n<240){x=shiftM(x,1);n++}}
+  return Array.from({length:n},(_,i)=>shiftM(m,i-n+1))}
+R.reports=()=>{const ms=rpMonths(rpP),n=ms.length,from=ms[0],to=ms[n-1],inP=d=>d.slice(0,7)>=from&&d.slice(0,7)<=to;
+  const pms=ms.map(x=>shiftM(x,-n)),inPrev=d=>d.slice(0,7)>=pms[0]&&d.slice(0,7)<=pms[n-1];
+  const P=mTot(inP),Q=mTot(inPrev),per=ms.map(x=>mTot(d=>d.startsWith(x)));
+  const saved=P.inc-P.out,rateS=P.inc?saved/P.inc*100:null,curM=ym(),fullM=ms.filter(x=>x<curM).length||1;
+  const h0=histAt(ymd(new Date(+pd(from+'-01')-864e5)))||S.hist.find(h=>h.d.slice(0,7)>=from),h1=S.hist.length?S.hist[S.hist.length-1]:null,nwch=h0&&h1&&h0!==h1?h1.t-h0.t:null;
+  const cats=Object.entries(P.byC).sort((x,y)=>y[1]-x[1]),top=S.tx.filter(t=>t.type==='out'&&inP(t.d)).sort((x,y)=>txEgp(y)-txEgp(x)).slice(0,10);
+  const incC={};S.tx.forEach(t=>{if(t.type==='in'&&inP(t.d))incC[t.cat]=(incC[t.cat]||0)+txEgp(t)});const incs=Object.entries(incC).sort((x,y)=>y[1]-x[1]);
+  const accR=Object.entries(P.byA).sort((x,y)=>y[1]-x[1]),wmx=Math.max(...P.byW,1),WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const lab=x=>{const [y,mo]=x.split('-').map(Number);return new Date(y,mo-1,1).toLocaleDateString('en-GB',{month:'short'})+(n>12||ms.some(z=>z.slice(0,4)!==x.slice(0,4))?" '"+x.slice(2,4):'')};
+  const kindCh=h0&&h1?ALL.map(x=>({x,a:(h0.k||{})[x.k]||0,b:(h1.k||{})[x.k]||0})).filter(r=>r.a||r.b):[];
+  const evs=S.events.map(e=>({e,v:S.tx.filter(t=>t.type==='out'&&t.ev===e.id&&inP(t.d)).reduce((s,t)=>s+txEgp(t),0)})).filter(r=>r.v);
+  main.innerHTML=`<p id="status"></p>
+  <div class="rhead"><div><h1>Money report</h1><p>${n===1?monthName(from):monthName(from)+' – '+monthName(to)} · all amounts in EGP</p></div>
+   <div class="ract noprint"><div class="seg">${RPS.map(([kk,tt])=>`<button data-rp="${kk}" class="${rpP===kk?'on':''}">${tt}</button>`).join('')}</div><button class="ghost" data-rprint="1">🖨 Print / PDF</button><button class="ghost" data-rxls="1">⬇ Excel</button></div></div>
+  ${!S.tx.some(t=>inP(t.d))?`<div class="pan" style="margin-top:16px"><p class="empty">Nothing recorded in this period.</p></div>`:`
+  <div class="dash">
+   <div class="pan kp s3"><small>Income</small><b class="up">${f0(P.inc)}</b><small>${chgTxt(pct(P.inc,Q.inc),true)} vs previous ${n===1?'month':n+' months'}</small></div>
+   <div class="pan kp s3"><small>Spending</small><b>${f0(P.out)}</b><small>${chgTxt(pct(P.out,Q.out),false)} vs previous · ${f0(P.out/n)} a month</small></div>
+   <div class="pan kp main s3"><small>Saved (income − spending)</small><b>${sgn(saved)}</b><small>${rateS==null?'No income recorded':`You kept ${rateS.toFixed(0)}% of your income`}</small></div>
+   <div class="pan kp s3"><small>Net worth change</small><b class="${nwch==null?'':nwch>=0?'up':'dn'}">${nwch==null?'—':(nwch>=0?'+':'')+sgn(nwch)}</b><small>${nwch==null?'Needs saved history in this period':`From ${f0(h0.t)} to ${f0(h1.t)}`}</small></div>
+   ${n>1?`<div class="pan s12"><h3>Income vs spending by month</h3><div class="legend" style="margin-top:4px"><span><b class="dot" style="background:#7cc4e4"></b>Income</span><span><b class="dot" style="background:#7a2e3c"></b>Spending</span><span><b class="dot" style="background:#dcb955"></b>Saved</span></div><div class="wfig" id="rpBars"></div></div>`:''}
+   <div class="pan s5"><h3>Where the money went</h3><div class="dn2" style="justify-content:center;margin:10px 0">${donutSvg(cats.map(([cn,v])=>({n:cn,v,c:catCol(cn)})),190,f0(P.out),'spent')}</div>
+    ${cats.slice(0,5).map(([cn,v])=>`<div class="lrow"><span><b class="dot" style="background:${catCol(cn)}"></b>${esc(cn)}</span><span class="n">${Math.round(v/P.out*100)}%</span></div>`).join('')}</div>
+   <div class="pan s7"><h3>Categories</h3><table class="rtab"><tr><th>Category</th><th class="n">Total</th><th class="n">Share</th><th class="n">Per month</th><th class="n">vs before</th>${n>1?'<th class="n">Trend</th>':''}</tr>
+    ${cats.map(([cn,v])=>`<tr><td><b class="dot" style="background:${catCol(cn)}"></b>${esc(cn)}</td><td class="n">${f0(v)}</td><td class="n">${Math.round(v/P.out*100)}%</td><td class="n">${f0(v/n)}</td><td class="n">${Q.byC[cn]?chgTxt(pct(v,Q.byC[cn]),false):'<small class="mut">new</small>'}</td>${n>1?`<td class="n">${spark(per.map(z=>z.byC[cn]||0),catCol(cn))}</td>`:''}</tr>`).join('')}
+    <tr class="tot"><td>Total</td><td class="n">${f0(P.out)}</td><td class="n">100%</td><td class="n">${f0(P.out/n)}</td><td class="n">${chgTxt(pct(P.out,Q.out),false)}</td>${n>1?'<td></td>':''}</tr></table></div>
+   <div class="pan s4"><h3>Income sources</h3>${incs.length?incs.map(([cn,v])=>`<div class="lrow"><span><b class="dot" style="background:${catCol(cn)}"></b>${esc(cn)}</span><span class="n up">${f0(v)} <small>${Math.round(v/P.inc*100)}%</small></span></div>`).join(''):'<p class="empty">No income recorded.</p>'}</div>
+   <div class="pan s4"><h3>Paid from</h3>${accR.map(([id,v])=>{const ac=accOf(id);return `<div class="lrow"><span>${esc(ac?ac.label:id)}</span><span class="n">${f0(v)} <small>${Math.round(v/P.out*100)}%</small></span></div>`}).join('')}</div>
+   <div class="pan s4"><h3>Spending by weekday</h3><div class="wkd">${[6,0,1,2,3,4,5].map(i=>`<div style="background:rgba(122,46,60,${(.08+P.byW[i]/wmx*.6).toFixed(2)});color:${P.byW[i]/wmx>.6?'#fff':'var(--ink)'}"><b>${WD[i]}</b>${f0(P.byW[i]/1000)}k</div>`).join('')}</div><p class="help" style="margin-top:8px">Darker = more spending. Busiest: ${WD[P.byW.indexOf(Math.max(...P.byW))]}.</p></div>
+   <div class="pan s7"><h3>Biggest expenses</h3><table class="rtab"><tr><th>Date</th><th>What</th><th>Category</th><th class="n">Amount</th></tr>${top.map(t=>`<tr><td>${dlabel(t.d)}</td><td>${esc(t.note||t.cat)}</td><td><b class="dot" style="background:${catCol(t.cat)}"></b>${esc(t.cat)}</td><td class="n">${f0(txEgp(t))}</td></tr>`).join('')}</table></div>
+   <div class="pan s5"><h3>Savings by type</h3>${kindCh.length?`<table class="rtab"><tr><th>Type</th><th class="n">Start</th><th class="n">Now</th><th class="n">Change</th></tr>${kindCh.map(r=>{const d=r.b-r.a,neg=r.x.k==='card';return `<tr><td><b class="dot" style="background:${r.x.c}"></b>${r.x.s}</td><td class="n">${f0(r.a)}</td><td class="n">${f0(r.b)}</td><td class="n ${d===0?'':(d>0)!==neg?'up':'dn'}">${d>0?'+':''}${sgn(d)}</td></tr>`}).join('')}</table><p class="help">From ${dlabel(h0.d)} to ${dlabel(h1.d)}.</p>`:'<p class="empty">Needs saved history.</p>'}
+    ${evs.length?`<h3 style="margin-top:16px">Events</h3>${evs.map(r=>`<div class="lrow"><span>${esc(r.e.name||'Event')}</span><span class="n">${f0(r.v)}</span></div>`).join('')}`:''}</div>
+  </div>`}`;
+  const bf=$('#rpBars');if(bf)bf.innerHTML=barsSvg(pw('#rpBars'),260,ms.map(lab),[{n:'Income',c:'#7cc4e4',vals:per.map(z=>z.inc)},{n:'Spending',c:'#7a2e3c',vals:per.map(z=>z.out)}],per.map(z=>z.inc-z.out))};
+main.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.rp){rpP=d.rp;route()}else if(d.rprint){window.print()}else if(d.rxls){exportXlsx()}});
+{let rt=null,was=isWide();addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{const w=isWide();if(w!==was||view==='overview'||view==='reports'){was=w;if(!$('input:focus,select:focus,textarea:focus'))route()}},200)})}
 (async()=>{const slow=setTimeout(()=>setStatus('Still connecting…'),10000);
   try{const use=window.claude&&window.claude.use;const db=use?await claude.use('db'):null,user=use?await claude.use('user'):null;
     const id=user?await user.id():null;
