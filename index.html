@@ -377,7 +377,7 @@ let toastT=null;function toast(msg,undo){const b=$('#toastBox');b.innerHTML=`<di
   if(undo)$('#undoBtn').onclick=()=>{undo();b.innerHTML=''};clearTimeout(toastT);toastT=setTimeout(()=>b.innerHTML='',6000)}
 
 const VIEWS=['spend','savings','history','plan','zakat','overview','reports'];
-function route(){let h=location.hash.slice(1);if(h==='home')h='savings';view=VIEWS.includes(h)?h:(isWide()?'overview':'spend');main.dataset.v=view;
+function route(){let h=location.hash.slice(1);if(h==='home')h='savings';view=VIEWS.includes(h)?h:(isWide()?'overview':'spend');main.dataset.view=view;
   $$('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+view));if(ro){ro.disconnect();ro=null}
   if(mode==='loading'){main.innerHTML='<p class="empty">Loading Nebu…</p>';return}R[view]();setStatus(lastStatus);upd()}
 addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
