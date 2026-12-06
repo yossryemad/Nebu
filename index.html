@@ -294,6 +294,7 @@ body.auth header{display:none}body.auth{display:block}
 <div id="dlmenu" hidden><button id="dlx">⬇ Download Excel</button><button id="rsx">⬆ Restore from Excel file</button><input type="file" id="rsfile" accept=".xlsx" hidden><button id="syx" hidden>☁ Sync across devices</button></div>
 <div id="sypanel" hidden><b>Sync across devices</b><p class="help">Type your sync password (NEBU_PIN on Vercel). Use the same one on your phone and computer.</p><input id="sypin" type="password" autocomplete="current-password" placeholder="Password"><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="syon" style="flex:1">Turn on</button><button class="ghost" id="syoff">Turn off</button><button class="ghost" id="syclose">Close</button></div><p class="help" id="symsg"></p></div>
 <nav><a href="#overview" class="wonly">Overview</a><a href="#spend">Spend</a><a href="#savings">Savings</a><a href="#history">History</a><a href="#plan">Plan</a><a href="#zakat">Zakat</a><span class="sep wonly"></span><a href="#reports" class="wonly">Reports</a></nav></div></header>
+<div class="wrap" id="recover"></div>
 <main class="wrap" id="main"><p class="empty">Loading Nebu…</p></main>
 <div id="toastBox"></div>
 <script>
@@ -1161,10 +1162,32 @@ function readDocs(qs){let w=null,tx=[];qs.docs.forEach(d=>{const v=JSON.parse(JS
   if(!w)return null;const s=load(Object.assign(w,{tx:(w.tx||[]).concat(tx)}));const seen=new Set();s.tx=s.tx.filter(t=>t&&!seen.has(t.id)&&seen.add(t.id));s.tx.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);return{s,w}}
 async function fbLoad(u){const c=firebase.firestore().collection('users/'+u.uid+'/data');
   const qs=await Promise.race([c.get(),new Promise((_,rej)=>setTimeout(()=>rej('timeout'),15000))]),got=readDocs(qs);
-  if(got){needMig=(got.w.v||0)<5;S=got.s}
-  else{let l=null;try{l=localStorage.getItem('mymoney')}catch(e){}if(l){try{S=load(JSON.parse(l));S.tx.forEach(t=>markTx(t.d));needMig=true;setTimeout(()=>toast('Your data on this device was copied to your account'),800)}catch(e){}}}
+  if(got){needMig=(got.w.v||0)<5;S=got.s;checkLocal()}
+  else{let l=null;try{l=localStorage.getItem('mymoney')}catch(e){}if(l){try{S=load(JSON.parse(l));S.tx.forEach(t=>markTx(t.d));needMig=true;localDone();setTimeout(()=>toast('Your data on this device was copied to your account'),800)}catch(e){}}}
   col=c;ref=c.doc('wallet');mode='db';fbEmail=u.email||''}
 let fbEmail='';
+/* data saved on this device before signing in: offer it back instead of silently ignoring it */
+let localFound=null;
+const localKey=()=>{try{const l=localStorage.getItem('mymoney');return l?l.length+':'+l.slice(-40):''}catch(e){return''}};
+const localDone=()=>{try{localStorage.setItem('nebuLocalDone',localKey())}catch(e){}};
+const sumOf=st=>{const k=(()=>{const keep=S;S=st;const r=total(),n=st.tx.length,last=st.tx.length?st.tx[0].d:'';S=keep;return{r,n,last}})();return k};
+function checkLocal(){try{const l=localStorage.getItem('mymoney');if(!l||localStorage.getItem('nebuLocalDone')===localKey())return;const lo=load(JSON.parse(l));
+  const a=JSON.stringify(Object.assign({},lo,{hist:[]})),b=JSON.stringify(Object.assign({},S,{hist:[]}));if(a===b){localDone();return}localFound=lo}catch(e){}}
+function renderRecover(){const el=$('#recover');if(!el)return;if(!localFound){el.innerHTML='';return}const L=sumOf(localFound),C=sumOf(S);
+  const box=(t,x)=>`<div class="kpi" style="background:var(--paper)"><small>${t}</small><b>${x.n} entries</b><small>last ${x.last?dlabel(x.last):'—'} · total ${f0(x.r)} EGP</small></div>`;
+  el.innerHTML=`<div class="gs mid" style="margin-top:10px"><b>Found data saved on this phone before you signed in</b>It wasn't added to your account. Pick which one to keep.
+  <div class="kpis">${box('Saved on this phone',L)}${box('In your account',C)}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="recUse">Use this phone's data</button><button class="ghost" id="recXl">Download it as Excel</button><button class="link" id="recKeep">Keep account data</button></div></div>`;
+  $('#recUse').onclick=()=>{const cloud=JSON.parse(JSON.stringify(S));try{localStorage.setItem('nebuCloudBackup',JSON.stringify(cloud))}catch(e){}
+    cloud.tx.forEach(t=>markTx(t.d));S=localFound;S.tx.forEach(t=>markTx(t.d));localFound=null;localDone();save();route();renderRecover();
+    toast('Your phone data is back and saved to your account',()=>{S.tx.forEach(t=>markTx(t.d));S=load(cloud);S.tx.forEach(t=>markTx(t.d));save();route()})};
+  $('#recXl').onclick=async()=>{const keep=S;S=localFound;try{await exportXlsx()}finally{S=keep}};
+  $('#recKeep').onclick=()=>{localFound=null;localDone();renderRecover();toast('Kept your account data. The phone copy is still downloadable from Excel before you close this.')}}
+/* live updates from your other devices, so an old screen never overwrites newer data */
+let fbUnsub=null;
+function fbLive(){if(!col||fbUnsub)return;fbUnsub=col.onSnapshot({includeMetadataChanges:false},qs=>{if(qs.metadata.hasPendingWrites||qs.metadata.fromCache)return;
+  if(dirtyM.size||/Saving/.test(lastStatus)||$('input:focus,select:focus,textarea:focus'))return;const got=readDocs(qs);if(!got)return;
+  const a=JSON.stringify(got.s),b=JSON.stringify(S);if(a!==b){S=got.s;const y=scrollY;route();scrollTo(0,y)}},()=>{})}
 async function fbRefresh(){if(mode!=='db'||!fbOn()||!col||dirtyM.size||/Saving/.test(lastStatus))return;if($('input:focus,select:focus,textarea:focus'))return;
   try{const got=readDocs(await col.get({source:'server'}));if(!got)return;const a=JSON.stringify(got.s),b=JSON.stringify(S);if(a!==b){S=got.s;const y=scrollY;route();scrollTo(0,y)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')fbRefresh()});
@@ -1197,7 +1220,7 @@ function showLogin(){document.body.classList.add('auth');let m='in';
       const seen=new Set();S.tx=S.tx.filter(t=>t&&!seen.has(t.id)&&seen.add(t.id));S.tx.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);
       if(w&&w.stocks)S.tx.forEach(t=>markTx(t.d));
       col=c;ref=c.doc('wallet');mode='db'}}catch(e){ref=null}
-  if(!ref&&fbOn()){try{fbInit();const u=await fbUser();if(!u){clearTimeout(slow);mode='login';showLogin();return}await fbLoad(u);
+  if(!ref&&fbOn()){try{fbInit();const u=await fbUser();if(!u){clearTimeout(slow);mode='login';showLogin();return}await fbLoad(u);fbLive();setTimeout(renderRecover,300);
     const so=$('#sob');so.hidden=false;so.title='Sign out ('+fbEmail+')';so.onclick=()=>{if(confirm('Sign out of '+fbEmail+'?'))firebase.auth().signOut().then(()=>location.reload())}}catch(e){ref=null;col=null;setTimeout(()=>toast('Could not reach your account. Using this device only.'),500)}}
   if(!ref){mode='local';try{const l=localStorage.getItem('mymoney');if(l)S=load(JSON.parse(l))}catch(e){}}
   clearTimeout(slow);lastStatus=mode==='db'?'Private to you · saves as you type':syncPin()?'Syncing…':'Saved on this device only';if(payouts()||needMig)save();route();
