@@ -142,6 +142,8 @@ header .wrap{position:relative}
 .btrack{position:relative;height:14px;border-radius:7px;background:var(--wine2);margin-top:6px}
 .btrack i{display:block;height:100%;border-radius:7px;background:var(--sky)}.btrack i.over{background:var(--dn)}
 .blim{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;background:var(--ink);border-radius:2px}
+.prow>span:first-child{flex:1;min-width:0}.prow>.n{flex:none}
+.line1{display:flex;align-items:center;gap:10px}.line1 input{width:150px;flex:none}
 /* calendar */
 .cal{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:8px 10px 10px}
 .calh{display:flex;justify-content:space-between;align-items:center;font-weight:700}
@@ -261,13 +263,13 @@ body.auth header{display:none}body.auth{display:block}
 .lgmsg{margin:0;font-size:14px;min-height:20px}.lgmsg:empty{display:none}
 .lglinks{display:flex;justify-content:space-between;gap:10px;margin-top:8px}
 .gpwrap{overflow-x:auto;margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
-.gpt{min-width:530px;font-size:14px;table-layout:fixed}
+.gpt{min-width:650px;font-size:14px;table-layout:fixed}
 .gpt th{text-align:left;font-size:11px;color:var(--mut);font-weight:600;padding:7px 4px;background:var(--wine2);white-space:nowrap}
 .gpt th.n{text-align:right}
 .gpt td{padding:3px;border-top:1px solid var(--line);vertical-align:middle}
 .gpt input,.gpt select{min-height:36px;padding:5px 6px;font-size:14px;border-radius:8px}
 .gpt select{padding-right:2px}
-.gpt col.gc1{width:104px}.gpt col.gc2{width:62px}.gpt col.gc3{width:62px}.gpt col.gc4{width:88px}.gpt col.gc5{width:78px}.gpt col.gc6{width:96px}.gpt col.gc7{width:30px}
+.gpt col.gc1{width:104px}.gpt col.gc2{width:62px}.gpt col.gcd{width:128px}.gpt .gpd{font-size:13px;padding:4px}.gpt col.gc3{width:62px}.gpt col.gc4{width:88px}.gpt col.gc5{width:78px}.gpt col.gc6{width:96px}.gpt col.gc7{width:30px}
 .gpt th:first-child,.gpt td:first-child{position:sticky;left:0;background:var(--paper);z-index:1;box-shadow:1px 0 0 var(--line)}
 .gpt th:first-child{background:var(--wine2)}
 .gpt .gpv{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;padding:3px 6px;overflow:hidden;text-overflow:ellipsis}
@@ -323,6 +325,7 @@ function load(o){const s=Object.assign(blank(),o||{});
   if(!Array.isArray(s.order))s.order=blank().order;blank().order.forEach(k=>{if(!s.order.includes(k))s.order.push(k)});s.order=s.order.filter(k=>blank().order.includes(k));if(!Array.isArray(s.hide))s.hide=[];
   s.plan=Object.assign(blank().plan,s.plan||{});['inc','exp','goal'].forEach(k=>{if(!Array.isArray(s.plan[k]))s.plan[k]=[]});
   if(Array.isArray(s.plan.sav)){s.plan.sav.forEach(x=>s.savs.push({id:x.id||uid(),name:x.name||'',cur:'EGP',bal:num(x.bal),since:today(),rate:num(x.rate),pay:'add',to:'',dep:num(x.dep),freq:x.freq||'m'}));delete s.plan.sav}
+  s.savs.forEach(x=>{if(!x.ifreq)x.ifreq='m';if(x.start0==null){x.start0=num(x.bal);x.sdate=x.since||today();x.base='manual'}});
   s.last=s.last||{};if(!s.catBud||typeof s.catBud!=='object')s.catBud={};const cut=ymd(new Date(Date.now()-40*864e5));s.skip=s.skip.filter(k=>String(k).split('|')[1]>=cut);s.v=5;return s}
 let S=blank(),ref=null,col=null,mode='loading',unit='EGP',ro=null,view='spend',tab='cash',openCards=new Set(),openAdj=new Set(),lastStatus='',txLimit=40,presetsOpen=false,calM={},editPre=null,arrangeOpen=false;
 let T={type:'out',amt:'',amt2:'',note:'',date:'',cat:'',acc:'',to:''};
@@ -332,7 +335,12 @@ const setStatus=t=>{lastStatus=t;const el=$('#status');if(el)el.textContent=t};
 const curs=()=>['EGP',...S.cur.map(c=>c.c)];
 const fxs=()=>S.cur.map(c=>c.c);
 const rate=c=>c==='EGP'?1:num((S.cur.find(x=>x.c===c)||{}).r);
-const savNow=s=>s.pay==='acc'?num(s.bal):num(s.bal)*Math.pow(1+num(s.rate)/1200,monthsSince(s.since));
+const IFREQ=[['d','Every day',365,0],['m','Every month',12,1],['q','Every 3 months',4,3],['h','Every 6 months',2,6],['y','Every year',1,12]];
+const ifq=f=>IFREQ.find(x=>x[0]===f)||IFREQ[1];
+function periodsSince(since,f){if(!since)return 0;const a=pd(since),b=new Date();if(isNaN(a)||b<a)return 0;const q=ifq(f);
+  if(q[0]==='d')return Math.floor((pd(today())-a)/864e5);let mo=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth();if(b.getDate()<a.getDate())mo--;return Math.max(0,Math.floor(mo/q[3]))}
+const addPeriod=(d,f)=>{const q=ifq(f),x=pd(d);return q[0]==='d'?ymd(new Date(x.getFullYear(),x.getMonth(),x.getDate()+1)):ymd(new Date(x.getFullYear(),x.getMonth()+q[3],x.getDate()))};
+const savNow=s=>s.pay==='acc'?num(s.bal):num(s.bal)*Math.pow(1+num(s.rate)/100/ifq(s.ifreq)[2],periodsSince(s.since,s.ifreq));
 const cashV=c=>num(S.cash[c])*rate(c),bankV=b=>num(b.amt)*rate(b.cur),savV=s=>savNow(s)*rate(s.cur),otherV=o=>num(o.val)*rate(o.cur),goldV=k=>num(S.gold[k].g)*num(S.gold[k].p);
 const owedRaw=c=>Math.max(0,num(c.limit)-num(c.avail)),cardV=c=>owedRaw(c)*rate(c.cur);
 const pplBal=x=>(x.dir==='i'?-1:1)*num(x.amt),setPpl=(x,v)=>{x.dir=v<0?'i':'me';x.amt=r2(Math.abs(v))};
@@ -360,19 +368,20 @@ const findIn=(list,id)=>list.find(i=>i.id===id);
 function unitRate(id){const [k,x]=String(id).split(':');
   if(k==='cash')return rate(x);if(k==='gold')return num((S.gold[x]||{}).p);
   const it=findIn(k==='bank'?S.banks:k==='sav'?S.savs:k==='other'?S.others:k==='ppl'?S.people:S.cards,x);return it?rate(it.cur||'EGP'):0}
-function settle(s){if(s.pay!=='acc'){s.bal=r2(savNow(s));s.since=today()}}
+function settle(s){if(s.pay!=='acc'){const k=periodsSince(s.since,s.ifreq);if(k>0){s.bal=r2(savNow(s));let d=s.since;for(let i=0;i<k&&i<4000;i++)d=addPeriod(d,s.ifreq);s.since=d}}}
 function adj(id,delta){const [k,x]=String(id).split(':');
   if(k==='cash'){S.cash[x]=r2(num(S.cash[x])+delta);return}
   if(k==='gold'){if(S.gold[x])S.gold[x].g=r2(num(S.gold[x].g)+delta);return}
   if(k==='bank'){const b=findIn(S.banks,x);if(b)b.amt=r2(num(b.amt)+delta);return}
-  if(k==='sav'){const s=findIn(S.savs,x);if(s){settle(s);s.bal=r2(num(s.bal)+delta)}return}
+  if(k==='sav'){const s=findIn(S.savs,x);if(s){settle(s);s.bal=r2(num(s.bal)+delta);s.base='manual'}return}
   if(k==='card'){const c=findIn(S.cards,x);if(c)c.avail=r2(num(c.avail)+delta);return}
   if(k==='other'){const o=findIn(S.others,x);if(o)o.val=r2(num(o.val)+delta);return}
   if(k==='ppl'){const o=findIn(S.people,x);if(o)setPpl(o,pplBal(o)+delta)}}
 function apply(tx,sg){if(tx.type==='out')adj(tx.acc,-tx.amt*sg);else if(tx.type==='in')adj(tx.acc,tx.amt*sg);else{adj(tx.acc,-tx.amt*sg);adj(tx.to,tx.amt2*sg)}}
-function payouts(){let ch=false;S.savs.forEach(s=>{if(s.pay!=='acc'||!s.to||!num(s.rate)||!num(s.bal))return;let lp=s.lastPay||today(),n=0;
-  while(n<120){const nx=addM(lp);if(nx>today())break;const ur=unitRate(s.to);if(!ur)break;const amt=r2(num(s.bal)*num(s.rate)/1200*rate(s.cur)/ur);
-    const tx={id:uid(),type:'in',d:nx,amt,acc:s.to,cat:'Interest',note:(s.name||'Savings')+' interest',egp:amt*ur,auto:1};apply(tx,1);markTx(tx.d);S.tx.push(tx);lp=nx;n++;ch=true}
+function payouts(){let ch=false;S.savs.forEach(s=>{if(s.pay!=='acc'||!s.to||!num(s.rate)||!num(s.bal))return;let lp=s.lastPay||today(),n=0;const q=ifq(s.ifreq),ur=unitRate(s.to);if(!ur)return;
+  const per=num(s.bal)*num(s.rate)/100/q[2]*rate(s.cur)/ur,mk=(d,amt,note)=>{const tx={id:uid(),type:'in',d,amt:r2(amt),acc:s.to,cat:'Interest',note,sav:s.id,egp:r2(amt*ur),auto:1};apply(tx,1);markTx(d);S.tx.push(tx);ch=true};
+  if(q[0]==='d'){const days=Math.floor((pd(today())-pd(lp))/864e5);if(days>0){mk(today(),per*days,(s.name||'Savings')+' interest · '+days+' day'+(days===1?'':'s'));lp=today()}}
+  else while(n<120){const nx=addPeriod(lp,s.ifreq);if(nx>today())break;mk(nx,per,(s.name||'Savings')+' interest');lp=nx;n++}
   s.lastPay=lp});if(ch)S.tx.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);return ch}
 
 /* ---------- saving ---------- */
@@ -641,50 +650,60 @@ function addDue(key,quiet){const [id,ds]=key.split('|'),p=findIn(S.pre,id);if(!p
 /* ---------- SAVINGS ---------- */
 const head=x=>`<div class="gh"><h2><b class="dot" style="background:${x.c}"></b>${x.t}</h2><span class="n" data-sub="${x.k}"></span></div>`;
 const payAccSel=(k,v)=>`<select data-k="${esc(k)}" aria-label="Pay into">${accounts().filter(a=>a.k==='cash'||a.k==='fx'||a.k==='bank').map(a=>`<option value="${esc(a.id)}" ${a.id===v?'selected':''}>${esc(a.label)}</option>`).join('')}</select>`;
+let openItem=null;
+const rowB=(key,title,sub,right,rc)=>`<button class="prow" data-oi="${esc(key)}"><span><b>${esc(title)}</b><small>${esc(sub)}</small></span><span class="n ${rc||''}" style="font-weight:600">${esc(right)}</span></button>`;
+const edW=inner=>`<div class="item open" style="border-color:var(--wine)">${inner}<button class="btn wide" data-itemok="1">OK</button></div>`;
 const SEC={
- cash:()=>`${head(KINDS[0])}<p class="help">The Egyptian pounds you have in hand.</p>
-  <div class="item"><div class="fields">${F('Cash in EGP',decIn('cash.EGP',S.cash.EGP,'0','Cash in EGP'),1)}</div></div>`,
- fx:()=>`${head(KINDS[1])}<p class="help">Dollars, dirhams or any other currency you hold, and today's rate in EGP.</p>
-  ${fxs().map(c=>`<div class="item"><div class="r1"><b class="name" style="flex:1">${esc(c)}</b>${inUse(c)?'':`<button class="x" data-rmcur="${esc(c)}" aria-label="Remove ${esc(c)}">×</button>`}</div>
-   <div class="fields">${F('Amount',decIn('cash.'+c,S.cash[c],'0',c+' amount'))}${F(`1 ${esc(c)} = ? EGP`,decIn('rate.'+c,rate(c),'rate',c+' rate'))}</div><p class="val" data-v="cash.${esc(c)}"></p></div>`).join('')}
+ cash:()=>`${head(KINDS[0])}<div class="item line1"><b style="flex:1">Cash in hand</b>${decIn('cash.EGP',S.cash.EGP,'0','Cash in EGP')}<span class="mut">EGP</span></div>`,
+ fx:()=>`${head(KINDS[1])}<p class="help">Tap a currency to change its amount or rate.</p>
+  ${fxs().map(c=>openItem==='fx:'+c?edW(`<div class="r1"><b class="name" style="flex:1">${esc(c)}</b>${inUse(c)?'':`<button class="x" data-rmcur="${esc(c)}" aria-label="Remove ${esc(c)}">×</button>`}</div>
+   <div class="fields">${F('Amount',decIn('cash.'+c,S.cash[c],'0',c+' amount'))}${F(`1 ${esc(c)} = ? EGP`,decIn('rate.'+c,rate(c),'rate',c+' rate'))}</div><p class="val" data-v="cash.${esc(c)}"></p>`)
+   :rowB('fx:'+c,c,rate(c)?`1 ${c} = ${f2(rate(c))} EGP${num(S.cash[c])?' · = '+f0(cashV(c))+' EGP':''}`:'Tap to add today\'s rate',num(S.cash[c])?f2(S.cash[c])+' '+c:'—',num(S.cash[c])&&!rate(c)?'dn':'')).join('')}
   <form class="addc" id="addCur"><input name="c" maxlength="6" placeholder="Add a currency, e.g. SAR" aria-label="New currency code"><button class="ghost">Add</button></form>`,
- bank:()=>`${head(KINDS[2])}<p class="help">Your current and savings accounts.</p>${S.banks.map(b=>`<div class="item">${nameRow('bank.'+b.id+'.name',b.name,'Bank name, e.g. CIB','banks.'+b.id)}
-  <div class="fields">${F('Balance',decIn('bank.'+b.id+'.amt',b.amt,'0','Balance'))}${F('Currency',curSel('bank.'+b.id+'.cur',b.cur))}</div><p class="val" data-v="bank.${b.id}"></p></div>`).join('')}
+ bank:()=>`${head(KINDS[2])}${S.banks.map(b=>openItem==='bank:'+b.id?edW(`${nameRow('bank.'+b.id+'.name',b.name,'Bank name, e.g. CIB','banks.'+b.id)}
+  <div class="fields">${F('Balance',decIn('bank.'+b.id+'.amt',b.amt,'0','Balance'))}${F('Currency',curSel('bank.'+b.id+'.cur',b.cur))}</div><p class="val" data-v="bank.${b.id}"></p>`)
+  :rowB('bank:'+b.id,b.name||'Bank',b.cur+(b.cur!=='EGP'&&num(b.amt)?' · = '+f0(bankV(b))+' EGP':''),f2(b.amt)+' '+b.cur)).join('')}
   <button class="add" data-new="banks">+ Add bank account</button>`,
- sav:()=>`${head(KINDS[3])}<p class="help">Certificates and deposits that earn interest. The value grows by itself.</p>
-  ${S.savs.map(s=>`<div class="item">${nameRow('sav.'+s.id+'.name',s.name,'e.g. NBE certificate','savs.'+s.id)}
-   <div class="fields">${F('Amount',decIn('sav.'+s.id+'.bal',s.bal,'0','Amount'))}${F('Interest % a year'+(s.learned?' · learned':''),decIn('sav.'+s.id+'.rate',s.rate,'0','Interest per year'))}
-   ${F('The interest',`<select data-k="sav.${s.id}.pay"><option value="add" ${s.pay!=='acc'?'selected':''}>Stays and grows</option><option value="acc" ${s.pay==='acc'?'selected':''}>Is paid to me monthly</option></select>`)}
-   ${s.pay==='acc'?F('Paid into',payAccSel('sav.'+s.id+'.to',s.to)):F('Currency',curSel('sav.'+s.id+'.cur',s.cur))}</div>
-   <details class="more"><summary>More</summary><div class="fields">${F('Amount was on',`<input type="date" data-k="sav.${s.id}.since" value="${esc(s.since||'')}">`)}${s.pay==='acc'?F('Currency',curSel('sav.'+s.id+'.cur',s.cur)):''}</div></details>
+ sav:()=>`${head(KINDS[3])}<p class="help">Certificates and deposits. Add what you started with and the interest; the value grows by itself.</p>
+  ${S.savs.map(s=>{const q=ifq(s.ifreq);return openItem==='sav:'+s.id?edW(`${nameRow('sav.'+s.id+'.name',s.name,'e.g. NBE certificate','savs.'+s.id)}
+   <div class="fields">${F('Started with',decIn('sav.'+s.id+'.start0',s.start0,'0','Started with'))}${F('Start date',`<input type="date" data-k="sav.${s.id}.sdate" value="${esc(s.sdate||'')}">`)}
+   ${F('Interest % a year'+(s.learned?' · learned':''),decIn('sav.'+s.id+'.rate',s.rate,'0','Interest per year'))}${F('Interest comes',`<select data-k="sav.${s.id}.ifreq">${IFREQ.map(([k,t])=>`<option value="${k}" ${k===q[0]?'selected':''}>${t}</option>`).join('')}</select>`)}
+   ${F('The interest',`<select data-k="sav.${s.id}.pay"><option value="add" ${s.pay!=='acc'?'selected':''}>Stays and grows</option><option value="acc" ${s.pay==='acc'?'selected':''}>Is paid to me</option></select>`)}
+   ${s.pay==='acc'?F('Paid into',payAccSel('sav.'+s.id+'.to',s.to)):F('Currency',curSel('sav.'+s.id+'.cur',s.cur))}${s.pay==='acc'?F('Currency',curSel('sav.'+s.id+'.cur',s.cur)):''}</div>
    <p class="val" data-v="sav.${s.id}"></p>
-   ${openAdj.has(s.id)?`<div class="adjbox"><div class="fields" style="margin:0">${F(s.pay==='acc'?'Interest you got last month':'Real amount today',`<input id="adj-${s.id}" class="num" inputmode="decimal" placeholder="0">`)}<div style="display:flex;align-items:end"><button class="btn" style="width:100%" data-adjgo="${s.id}">Update</button></div></div><p class="help">The app uses this to learn the real interest rate.</p></div>`:`<button class="link" data-adj="${s.id}">Update with the real amount</button>`}</div>`).join('')}
+   ${openAdj.has(s.id)?`<div class="adjbox"><div class="fields" style="margin:0">${F(s.pay==='acc'?'Interest you got last time':'Real amount today',`<input id="adj-${s.id}" class="num" inputmode="decimal" placeholder="0">`)}<div style="display:flex;align-items:end"><button class="btn" style="width:100%" data-adjgo="${s.id}">Update</button></div></div><p class="help">The app uses this to learn the real interest rate.</p></div>`:`<button class="link" data-adj="${s.id}">Update with the real amount</button>`}`)
+   :rowB('sav:'+s.id,s.name||'Savings',`${f2(s.rate)}% · ${q[1].toLowerCase()}${num(s.start0)?' · started '+f0(s.start0):''}${s.sdate?' · '+dlabel(s.sdate):''}`,f0(savNow(s))+' '+s.cur,'up')}).join('')}
   <button class="add" data-new="savs">+ Add certificate or deposit</button>`,
- gold:()=>`${head(KINDS[4])}<p class="help">Grams you own and today's price per gram.</p>
-  ${KARATS.map(k=>`<div class="item"><b class="name">${k}k</b><div class="fields">${F('Grams',decIn('gold.'+k+'.g',S.gold[k].g,'0','Grams of '+k+'k'))}${F('Price per gram (EGP)',decIn('gold.'+k+'.p',S.gold[k].p,'0',k+'k price per gram'))}</div><p class="val" data-v="gold.${k}"></p></div>`).join('')}
+ gold:()=>`${head(KINDS[4])}<p class="help">Tap a karat to change grams or today's price.</p>
+  ${KARATS.map(k=>openItem==='gold:'+k?edW(`<b class="name">${k}k</b><div class="fields">${F('Grams',decIn('gold.'+k+'.g',S.gold[k].g,'0','Grams of '+k+'k'))}${F('Price per gram (EGP)',decIn('gold.'+k+'.p',S.gold[k].p,'0',k+'k price per gram'))}</div><p class="val" data-v="gold.${k}"></p>`)
+   :rowB('gold:'+k,k+'k',num(S.gold[k].g)||num(S.gold[k].p)?`${f2(S.gold[k].g)} g × ${f0(S.gold[k].p)} per g`:'Tap to add grams and price',num(S.gold[k].g)?f0(goldV(k))+' EGP':'—',num(S.gold[k].g)&&!num(S.gold[k].p)?'dn':'')).join('')}
   <button class="link" id="fill">Work out 24k and 18k prices from 21k</button>
-  <details class="more" ${S.goldItems.length?'open':''}><summary>My gold pieces · see your profit</summary><p class="help">Optional. One line per piece: what you paid in total, and what it's worth today at your gold prices above. Your grams above don't change.</p>
-  ${S.goldItems.length?`<div class="gpwrap"><table class="gpt"><colgroup><col class="gc1"><col class="gc2"><col class="gc3"><col class="gc4"><col class="gc5"><col class="gc6"><col class="gc7"></colgroup><thead><tr><th>Piece</th><th>Karat</th><th class="n">Grams</th><th class="n">Paid (EGP)</th><th class="n">Worth today</th><th class="n">Gain / loss</th><th></th></tr></thead><tbody>
+  <details class="more" ${S.goldItems.length?'open':''}><summary>My gold pieces · see your profit</summary><p class="help">Optional. One line per piece: when you bought it, what you paid in total, and what it's worth today at your gold prices above. Your grams above don't change.</p>
+  ${S.goldItems.length?`<div class="gpwrap"><table class="gpt"><colgroup><col class="gc1"><col class="gc2"><col class="gcd"><col class="gc3"><col class="gc4"><col class="gc5"><col class="gc6"><col class="gc7"></colgroup><thead><tr><th>Piece</th><th>Karat</th><th>Bought on</th><th class="n">Grams</th><th class="n">Paid (EGP)</th><th class="n">Worth today</th><th class="n">Gain / loss</th><th></th></tr></thead><tbody>
   ${S.goldItems.map(g=>`<tr><td><input class="name" data-k="gp.${g.id}.name" value="${esc(g.name)}" placeholder="e.g. Bracelet" aria-label="Piece name"></td>
    <td><select data-k="gp.${g.id}.karat" aria-label="Karat">${KARATS.map(k=>`<option value="${k}" ${String(g.karat)===k?'selected':''}>${k}k</option>`).join('')}</select></td>
+   <td><input type="date" class="gpd" data-k="gp.${g.id}.date" value="${esc(g.date||'')}" aria-label="Date bought"></td>
    <td>${decIn('gp.'+g.id+'.grams',g.grams,'0','Grams')}</td><td>${decIn('gp.'+g.id+'.paid',g.paid,'0','Total paid')}</td>
    <td class="n gpv" data-v="gw.${g.id}"></td><td class="n gpv" data-v="gg.${g.id}"></td><td><button class="x" data-rm="goldItems.${g.id}" aria-label="Remove piece">×</button></td></tr>`).join('')}</tbody>
-  ${S.goldItems.length>1?`<tfoot><tr><td>Total</td><td></td><td class="n gpv" data-v="gw.grams"></td><td class="n gpv" data-v="gw.paid"></td><td class="n gpv" data-v="gw.all"></td><td class="n gpv" data-v="gg.all"></td><td></td></tr></tfoot>`:''}</table></div>`:''}
+  ${S.goldItems.length>1?`<tfoot><tr><td>Total</td><td></td><td></td><td class="n gpv" data-v="gw.grams"></td><td class="n gpv" data-v="gw.paid"></td><td class="n gpv" data-v="gw.all"></td><td class="n gpv" data-v="gg.all"></td><td></td></tr></tfoot>`:''}</table></div>`:''}
   <button class="add" data-new="goldItems">+ Add a piece</button></details>`,
- other:()=>`${head(KINDS[5])}<p class="help">Anything else of value: stocks, a car, land, money someone owes you…</p>
-  ${S.others.map(o=>`<div class="item">${nameRow('other.'+o.id+'.name',o.name,'e.g. Stocks, car, money lent','others.'+o.id)}
-   <div class="fields">${F('What it\'s worth',decIn('other.'+o.id+'.val',o.val,'0','Value'))}${F('Currency',curSel('other.'+o.id+'.cur',o.cur))}</div><p class="val" data-v="other.${o.id}"></p></div>`).join('')}
+ other:()=>`${head(KINDS[5])}<p class="help">Anything else of value: stocks, a car, land…</p>
+  ${S.others.map(o=>openItem==='other:'+o.id?edW(`${nameRow('other.'+o.id+'.name',o.name,'e.g. Stocks, car','others.'+o.id)}
+   <div class="fields">${F('What it\'s worth',decIn('other.'+o.id+'.val',o.val,'0','Value'))}${F('Currency',curSel('other.'+o.id+'.cur',o.cur))}</div><p class="val" data-v="other.${o.id}"></p>`)
+   :rowB('other:'+o.id,o.name||'Other',o.cur+(o.cur!=='EGP'&&num(o.val)?' · = '+f0(otherV(o))+' EGP':''),f2(o.val)+' '+o.cur)).join('')}
   <button class="add" data-new="others">+ Add something</button>`,
- ppl:()=>`${head(KINDS[6])}<p class="help">Money between you and other people. To lend or get paid back, use the buttons, or Move in Spend.</p>
-  ${S.people.map(x=>{const b=pplBal(x);return `<div class="item">${nameRow('ppl.'+x.id+'.name',x.name,'Name, e.g. Ahmed','people.'+x.id)}
+ ppl:()=>`${head(KINDS[6])}<p class="help">Money between you and other people. Tap a name to update or settle.</p>
+  ${S.people.map(x=>{const b=pplBal(x);return openItem==='ppl:'+x.id?edW(`${nameRow('ppl.'+x.id+'.name',x.name,'Name, e.g. Ahmed','people.'+x.id)}
    <div class="fields">${F('Who owes',`<select data-k="ppl.${x.id}.dir"><option value="me" ${x.dir!=='i'?'selected':''}>They owe me</option><option value="i" ${x.dir==='i'?'selected':''}>I owe them</option></select>`)}${F('Amount',decIn('ppl.'+x.id+'.amt',x.amt,'0','Amount'))}
    ${F('Since',`<input type="date" data-k="ppl.${x.id}.date" value="${esc(x.date||'')}">`)}${F('Currency',curSel('ppl.'+x.id+'.cur',x.cur||'EGP'))}</div>
    <p class="val ${b<0?'dn':''}" data-v="ppl.${x.id}"></p>
-   <div style="display:flex;gap:8px;flex-wrap:wrap">${b>0?`<button class="ghost" data-pplback="${x.id}">They paid me back</button>`:''}${b<0?`<button class="ghost" data-pplpay="${x.id}">I paid them back</button>`:''}<button class="link" data-ppllend="${x.id}">Lend more</button></div></div>`}).join('')}
+   <div style="display:flex;gap:8px;flex-wrap:wrap">${b>0?`<button class="ghost" data-pplback="${x.id}">They paid me back</button>`:''}${b<0?`<button class="ghost" data-pplpay="${x.id}">I paid them back</button>`:''}<button class="link" data-ppllend="${x.id}">Lend more</button></div>`)
+   :rowB('ppl:'+x.id,x.name||'Person',x.date?'since '+dlabel(x.date):'',b>0?'owes you '+f2(b):b<0?'you owe '+f2(-b):'settled',b<0?'dn':'up')}).join('')}
   <button class="add" data-new="people">+ Add person</button>`,
  card:()=>`${head(CARD)}<p class="help">What you owe is taken off your total.</p>
-  ${S.cards.map(c=>`<div class="item">${nameRow('card.'+c.id+'.name',c.name,'Card name, e.g. NBE Visa','cards.'+c.id)}
-   <div class="fields">${F('Full limit',decIn('card.'+c.id+'.limit',c.limit,'0','Full limit'))}${F('Available now',decIn('card.'+c.id+'.avail',c.avail,'0','Available now'))}${F('Currency',curSel('card.'+c.id+'.cur',c.cur))}</div><p class="val dn" data-v="card.${c.id}"></p></div>`).join('')}
+  ${S.cards.map(c=>openItem==='card:'+c.id?edW(`${nameRow('card.'+c.id+'.name',c.name,'Card name, e.g. NBE Visa','cards.'+c.id)}
+   <div class="fields">${F('Full limit',decIn('card.'+c.id+'.limit',c.limit,'0','Full limit'))}${F('Available now',decIn('card.'+c.id+'.avail',c.avail,'0','Available now'))}${F('Currency',curSel('card.'+c.id+'.cur',c.cur))}</div><p class="val dn" data-v="card.${c.id}"></p>`)
+   :rowB('card:'+c.id,c.name||'Card','limit '+f0(c.limit)+' '+c.cur,owedRaw(c)?'owe '+f2(owedRaw(c)):'nothing owed','dn')).join('')}
   <button class="add" data-new="cards">+ Add credit card</button>`};
 
 const shown=()=>S.order.map(k=>ALL.find(x=>x.k===k)).filter(x=>x&&!S.hide.includes(x.k));
@@ -717,7 +736,8 @@ function upd(){$('#ht').innerHTML=view==='savings'?'':`${f0(total())} <span>EGP<
     if(a==='cash')v=cashV(b);else if(a==='gold')v=goldV(b);
     else if(a==='bank'){const x=findIn(S.banks,b);v=x&&x.cur!=='EGP'?bankV(x):0}
     else if(a==='other'){const x=findIn(S.others,b);v=x&&x.cur!=='EGP'?otherV(x):0}
-    else if(a==='sav'){const x=findIn(S.savs,b);txt='';if(x&&num(x.bal)){const now=savNow(x),mi=now*num(x.rate)/1200;txt=(x.pay==='acc'?'':'Worth now ≈ ')+(x.pay==='acc'?f2(r2(now)):f2(r2(now)))+' '+x.cur+(x.cur!=='EGP'?' = '+f0(savV(x))+' EGP':'')+(mi?` · +${f0(mi)} interest a month`:'')}}
+    else if(a==='sav'){const x=findIn(S.savs,b);txt='';if(x&&num(x.bal)){const now=savNow(x),q=ifq(x.ifreq),per=now*num(x.rate)/100/q[2],paid=S.tx.filter(t=>t.sav===x.id).reduce((a2,t)=>a2+txEgp(t),0);
+      txt=`${x.pay==='acc'?'Balance':'Worth now'} ${f2(r2(now))} ${x.cur}${x.cur!=='EGP'?' = '+f0(savV(x))+' EGP':''}`+(per?` · +${f2(r2(per))} ${q[1].toLowerCase()}`:'')+(num(x.start0)?(x.pay==='acc'?` · ${f0(paid)} interest paid to you so far`:` · earned +${f0(now-num(x.start0))} since you started with ${f0(x.start0)}`):'')}}
     else if(a==='ppl'){const x=findIn(S.people,b);txt='';if(x&&num(x.amt)){const v=pplBal(x);txt=(v>0?'Owes you ':'You owe ')+f2(Math.abs(v))+' '+(x.cur||'EGP')+(x.date?' · since '+dlabel(x.date):'')}}
     else if(a==='gw'||a==='gg'){const list=b==='all'||b==='grams'||b==='paid'?S.goldItems:[findIn(S.goldItems,b)].filter(Boolean);const now=list.reduce((s2,g)=>s2+num(g.grams)*num((S.gold[g.karat]||{}).p),0),paid=list.reduce((s2,g)=>s2+num(g.paid),0);
       if(b==='grams')txt=f2(list.reduce((s2,g)=>s2+num(g.grams),0))+' g';else if(b==='paid')txt=f0(paid);
@@ -883,7 +903,7 @@ async function exportXlsx(){const btn=$('#dl');
   add('Summary',[['Nebu',dfmt(new Date())],[],['What','Value (EGP)'],...KINDS.map(x=>[x.t,Math.round(k[x.k])]),['Credit cards owed',-Math.round(k.card)],['Total',Math.round(total())]],[28,16]);
   add('Cash & currencies',[['Currency','Amount','Rate to EGP','Value (EGP)'],...curs().map(c=>[c,num(S.cash[c]),rate(c),Math.round(cashV(c))])]);
   add('Banks',[['Name','Currency','Balance','Value (EGP)'],...S.banks.map(b=>[b.name,b.cur,num(b.amt),Math.round(bankV(b))])],[24,10,14,14]);
-  add('Savings',[['Name','Currency','Amount','Since','Interest % a year','Interest','Worth now','Value (EGP)'],...S.savs.map(s=>[s.name,s.cur,num(s.bal),s.since||'',num(s.rate),s.pay==='acc'?'Paid monthly':'Stays and grows',r2(savNow(s)),Math.round(savV(s))])],[24,10,14,12,16,16,14,14]);
+  add('Savings',[['Name','Currency','Started with','Start date','Interest % a year','Interest comes','Interest','Worth now','Value (EGP)'],...S.savs.map(s=>[s.name,s.cur,num(s.start0),s.sdate||'',num(s.rate),ifq(s.ifreq)[1],s.pay==='acc'?'Paid to me':'Stays and grows',r2(savNow(s)),Math.round(savV(s))])],[24,10,14,12,16,16,16,14,14]);
   add('Gold',[['Karat','Grams','Price per gram','Value (EGP)'],...KARATS.map(x=>[x+'k',num(S.gold[x].g),num(S.gold[x].p),Math.round(goldV(x))])]);
   add('Other things',[['Name','Currency','Worth','Value (EGP)'],...S.others.map(o=>[o.name,o.cur,num(o.val),Math.round(otherV(o))])],[24,10,14,14]);
   add('Credit cards',[['Name','Currency','Limit','Available','Owed','Owed (EGP)'],...S.cards.map(c=>[c.name,c.cur,num(c.limit),num(c.avail),owedRaw(c),Math.round(cardV(c))])],[24,10,12,12,12,12]);
@@ -923,7 +943,7 @@ $('#rsfile').addEventListener('change',async e=>{dlm.hidden=true;const f=e.targe
 
 /* ---------- events ---------- */
 const LISTS={bank:'banks',card:'cards',sav:'savs',pre:'pre',other:'others',ppl:'people',gp:'goldItems',wish:'wish',ev:'events',chal:'chal'};
-const STRF=['name','cur','freq','pay','to','since','date','cat','acc','dir','karat','from','start'];
+const STRF=['name','cur','freq','pay','to','since','date','cat','acc','dir','karat','from','start','ifreq','sdate'];
 main.addEventListener('input',e=>{const t=e.target,d=t.dataset;
   if(d.bud!=null){S.catBud[d.bud]=num(t.value);save();const tot=budTotal();return}
   if(t.id==='tAmt'){T.amt=t.value;budHint();return}if(t.id==='tAmt2'){T.amt2=t.value;return}if(t.id==='tNote'){T.note=t.value;return}if(t.id==='tDate'){T.date=t.value;if(!T.evTouched&&S.events.length)renderForm();return}
@@ -935,7 +955,7 @@ main.addEventListener('input',e=>{const t=e.target,d=t.dataset;
     else if(a==='rate'){const x=S.cur.find(i=>i.c===b);if(x)x.r=num(t.value)}
     else if(a==='gold')S.gold[b][c]=num(t.value);
     else{const x=(S[LISTS[a]]||[]).find(i=>i.id===b);if(!x)return;x[c]=STRF.includes(c)?t.value:num(t.value);
-      if(a==='sav'){if(c==='rate')x.learned=false;if(c==='pay'||c==='to'){x.lastPay=today();if(c==='pay'&&x.pay==='acc'&&!x.to){const f=accounts().find(z=>z.k==='cash'||z.k==='bank');x.to=f?f.id:''}save();route();return}}}
+      if(a==='sav'){if(c==='rate')x.learned=false;if((c==='start0'||c==='sdate')&&x.base==='auto'){x.bal=num(x.start0);x.since=x.sdate||today()}if(c==='ifreq'){x.lastPay=today()}if(c==='pay'||c==='to'){x.lastPay=today();if(c==='pay'&&x.pay==='acc'&&!x.to){const f=accounts().find(z=>z.k==='cash'||z.k==='bank');x.to=f?f.id:''}save();route();return}}}
     if(a==='ev'){T.evTouched=false;save();return}
     if(a==='wish'){pupd();save();return}
     if(a==='chal'){save();if(c==='cat'||c==='start'){const sc=window.scrollY;route();window.scrollTo(0,sc)}return}
@@ -983,12 +1003,15 @@ main.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b
   else if(d.pcal){const [id,dir]=d.pcal.split('|'),[y,m]=(calM[id]||ym()).split('-').map(Number);calM[id]=ymd(new Date(y,m-1+(+dir),1)).slice(0,7);const p=findIn(S.pre,id);const c=b.closest('.cal');if(p&&c)c.outerHTML=calHtml(p)}
   else if(d.deltx){if(d.sure){delTx(d.deltx)}else{d.sure=1;b.textContent='✓';b.setAttribute('aria-label','Tap again to delete')}}
   else if(b.id==='more'){txLimit+=40;renderTxList()}
-  else if(d.new){const base={id:uid(),name:'',cur:'EGP'};const it=d.new==='people'?{...base,dir:'me',amt:0,date:today()}:d.new==='goldItems'?{id:uid(),name:'',karat:'21',grams:0,paid:0,mc:0,date:today()}:d.new==='wish'?{id:uid(),name:'',price:0,saved:0,date:''}:d.new==='banks'?{...base,amt:0}:d.new==='others'?{...base,val:0}:d.new==='savs'?{...base,bal:0,since:today(),rate:0,pay:'add',to:'',dep:0,freq:'m'}:{...base,limit:0,avail:0};S[d.new].push(it);
-    const key={banks:'bank',others:'other',savs:'sav',cards:'card',people:'ppl',goldItems:'gp',wish:'wish'}[d.new];route();const n=$(`[data-k="${key}.${it.id}.name"]`);if(n)n.focus()}
+  else if(d.new){const base={id:uid(),name:'',cur:'EGP'};const it=d.new==='people'?{...base,dir:'me',amt:0,date:today()}:d.new==='goldItems'?{id:uid(),name:'',karat:'21',grams:0,paid:0,mc:0,date:today()}:d.new==='wish'?{id:uid(),name:'',price:0,saved:0,date:''}:d.new==='banks'?{...base,amt:0}:d.new==='others'?{...base,val:0}:d.new==='savs'?{...base,bal:0,since:today(),start0:0,sdate:today(),base:'auto',ifreq:'m',rate:0,pay:'add',to:'',dep:0,freq:'m'}:{...base,limit:0,avail:0};S[d.new].push(it);
+    const key={banks:'bank',others:'other',savs:'sav',cards:'card',people:'ppl',goldItems:'gp',wish:'wish'}[d.new];if(d.new!=='wish')openItem=key+':'+it.id;route();const n=$(`[data-k="${key}.${it.id}.name"]`);if(n)n.focus()}
+  else if(d.oi){openItem=d.oi;route();const n=main.querySelector('.item.open input:not([type=checkbox]),.item.open select');if(n){n.closest('.item').scrollIntoView({block:'nearest'})}}
+  else if(d.itemok){openItem=null;route()}
   else if(d.adj){openAdj.add(d.adj);route();const i=$('#adj-'+d.adj);if(i)i.focus()}
   else if(d.adjgo){const s=findIn(S.savs,d.adjgo),v=num(($('#adj-'+d.adjgo)||{}).value);if(!s||!v){setStatus('Type the real amount first');return}
-    if(s.pay==='acc'){if(num(s.bal)){s.rate=r2(v*1200/num(s.bal));s.learned=true;toast('Interest rate is now '+f2(s.rate)+'% a year')}}
-    else{const m=monthsSince(s.since);if(m>=0.5&&num(s.bal)>0){s.rate=r2((Math.pow(v/num(s.bal),1/m)-1)*1200);s.learned=true;toast('Learned the real rate: '+f2(s.rate)+'% a year')}else toast('Updated. Do it again after a month to learn the real rate.');s.bal=v;s.since=today()}
+    const q=ifq(s.ifreq);
+    if(s.pay==='acc'){if(num(s.bal)){s.rate=r2(v*q[2]/num(s.bal)*100);s.learned=true;toast('Interest rate is now '+f2(s.rate)+'% a year')}}
+    else{const k=periodsSince(s.since,s.ifreq);if(k>=1&&num(s.bal)>0){s.rate=r2((Math.pow(v/num(s.bal),1/k)-1)*q[2]*100);s.learned=true;toast('Learned the real rate: '+f2(s.rate)+'% a year')}else toast('Updated. Do it again after the next interest date to learn the real rate.');s.bal=v;s.since=today();s.base='manual'}
     openAdj.delete(d.adjgo);save();route()}
   else if(d.pnew||d.pexp){const l=d.pexp?'exp':d.pnew,it={id:uid(),name:d.pexp||''};if(l==='inc'||l==='exp')it.freq='m';S.plan[l].push(it);if(d.pexp)save();route();
     const n=$(`[data-k="p.${l}.${it.id}.${d.pexp?'amt':'name'}"]`);if(n)n.focus()}
