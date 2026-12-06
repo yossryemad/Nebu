@@ -400,14 +400,16 @@ function payouts(){let ch=false;S.savs.forEach(s=>{if(s.pay!=='acc'||!s.to||!num
   s.lastPay=lp});if(ch)S.tx.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);return ch}
 
 /* ---------- saving ---------- */
-let tmr=null,chain=Promise.resolve();const dirtyM=new Set();const markTx=d=>dirtyM.add(String(d).slice(0,7));
+let fbUid='',tmr=null,chain=Promise.resolve();const dirtyM=new Set();const markTx=d=>dirtyM.add(String(d).slice(0,7));
 function snap(){if(!hasAny())return;const k=byKind(),t=netOf(k),usd=rate('USD'),p24=num(S.gold[24].p),d=today(),kk={};ALL.forEach(x=>kk[x.k]=Math.round(k[x.k]));
   const e={d,t:Math.round(t),u:usd?Math.round(t/usd):null,g:p24?Math.round(t/p24*10)/10:null,k:kk};
   const ix=S.hist.findIndex(h=>h.d===d);if(ix>=0)S.hist[ix]=e;else S.hist.push(e);S.hist.sort((a,b)=>a.d<b.d?-1:1)}
 function save(){snap();setStatus('Saving…');clearTimeout(tmr);tmr=setTimeout(commit,800)}
-function commit(){clearTimeout(tmr);const dirty=[...dirtyM];dirtyM.clear();const data=JSON.parse(JSON.stringify(Object.assign({},S,{tx:ref?[]:S.tx})));
+function commit(){clearTimeout(tmr);tmr=null;S._at=Date.now();if(fbOn()&&fbUid){try{localStorage.setItem('nebuCache:'+fbUid,JSON.stringify(S))}catch(e){}}const dirty=[...dirtyM];dirtyM.clear();const data=JSON.parse(JSON.stringify(Object.assign({},S,{tx:ref?[]:S.tx})));
   const months=dirty.map(m=>[m,JSON.parse(JSON.stringify(S.tx.filter(t=>t.d.startsWith(m))))]);
-  chain=chain.then(async()=>{try{if(ref){await ref.set(data);for(const [m,tx] of months)await col.doc('tx_'+m).set({m,tx})}else{localStorage.setItem('mymoney',JSON.stringify(data));if(syncPin()){await push(months,false);return}}setStatus(ref?'Saved · private to you':'Saved on this device')}catch(e){setStatus('Not saved ('+((e&&e.code)||'error')+')')}})}
+  chain=chain.then(async()=>{try{if(ref){await ref.set(data);for(const [m,tx] of months)await col.doc('tx_'+m).set({m,tx})}else{localStorage.setItem('mymoney',JSON.stringify(data));if(syncPin()){await push(months,false);return}}setStatus(ref?'Saved · private to you':'Saved on this device')}catch(e){setStatus('Not saved ('+((e&&e.code)||'error')+')');toast('Could not save to your account ('+((e&&(e.code||e.message))||'error')+'). Your changes are kept on this device and will be sent again.')}})}
+/* never lose the last edits when the app is closed or refreshed right after a change */
+const flush=()=>{if(tmr){commit()}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});addEventListener('pagehide',flush);
 /* ---------- cloud sync (web version only) ---------- */
 const syncPin=()=>{try{return mode==='local'&&/^https?:/.test(location.protocol)?localStorage.getItem('nebuPin')||'':''}catch(e){return''}};
 const setPending=v=>{try{v?localStorage.setItem('nebuPending','1'):localStorage.removeItem('nebuPending')}catch(e){}};
@@ -1164,7 +1166,11 @@ function readDocs(qs){let w=null,tx=[];qs.docs.forEach(d=>{const v=JSON.parse(JS
   if(!w)return null;const s=load(Object.assign(w,{tx:(w.tx||[]).concat(tx)}));const seen=new Set();s.tx=s.tx.filter(t=>t&&!seen.has(t.id)&&seen.add(t.id));s.tx.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);return{s,w}}
 async function fbLoad(u){const c=firebase.firestore().collection('users/'+u.uid+'/data');
   const qs=await Promise.race([c.get(),new Promise((_,rej)=>setTimeout(()=>rej('timeout'),15000))]),got=readDocs(qs);
-  if(got){needMig=(got.w.v||0)<5;S=got.s;checkLocal()}
+  fbUid=u.uid;let cache=null;try{cache=JSON.parse(localStorage.getItem('nebuCache:'+u.uid)||'null')}catch(e){}
+  if(got){needMig=(got.w.v||0)<5;S=got.s;
+    if(cache&&num(cache._at)>num(got.w._at)){S=load(cache);S.tx.forEach(t=>markTx(t.d));needMig=true;setTimeout(()=>toast('Restored your latest changes that had not reached your account yet'),900)}
+    checkLocal()}
+  else if(cache){S=load(cache);S.tx.forEach(t=>markTx(t.d));needMig=true}
   else{let l=null;try{l=localStorage.getItem('mymoney')}catch(e){}if(l){try{S=load(JSON.parse(l));S.tx.forEach(t=>markTx(t.d));needMig=true;localDone();setTimeout(()=>toast('Your data on this device was copied to your account'),800)}catch(e){}}}
   col=c;ref=c.doc('wallet');mode='db';fbEmail=u.email||''}
 let fbEmail='';
