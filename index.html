@@ -407,7 +407,7 @@ function snap(){if(!hasAny())return;const k=byKind(),t=netOf(k),usd=rate('USD'),
 function save(){snap();setStatus('Saving…');clearTimeout(tmr);tmr=setTimeout(commit,800)}
 function commit(){clearTimeout(tmr);tmr=null;S._at=Date.now();if(fbOn()&&fbUid){try{localStorage.setItem('nebuCache:'+fbUid,JSON.stringify(S))}catch(e){}}const dirty=[...dirtyM];dirtyM.clear();const data=JSON.parse(JSON.stringify(Object.assign({},S,{tx:ref?[]:S.tx})));
   const months=dirty.map(m=>[m,JSON.parse(JSON.stringify(S.tx.filter(t=>t.d.startsWith(m))))]);
-  chain=chain.then(async()=>{try{if(ref){await ref.set(data);for(const [m,tx] of months)await col.doc('tx_'+m).set({m,tx})}else{localStorage.setItem('mymoney',JSON.stringify(data));if(syncPin()){await push(months,false);return}}setStatus(ref?'Saved · private to you':'Saved on this device')}catch(e){setStatus('Not saved ('+((e&&e.code)||'error')+')');toast('Could not save to your account ('+((e&&(e.code||e.message))||'error')+'). Your changes are kept on this device and will be sent again.')}})}
+  chain=chain.then(async()=>{try{if(ref){await ref.set(data);for(const [m,tx] of months)await col.doc('tx_'+m).set({m,tx})}else{localStorage.setItem('mymoney',JSON.stringify(data));if(syncPin()){await push(months,false);return}}setStatus(ref?'Saved · private to you':'Saved on this device')}catch(e){setStatus('Not saved ('+((e&&e.code)||'error')+')');const em=String((e&&(e.code||e.message))||'error');if(/INTERNAL ASSERTION|AsyncQueue/i.test(em)&&!sessionStorage.getItem('nebuReloaded')){sessionStorage.setItem('nebuReloaded','1');toast('Reconnecting…');setTimeout(()=>location.reload(),900)}else toast('Could not save to your account ('+em+'). Your changes are kept on this device and will be sent again.')}})}
 /* never lose the last edits when the app is closed or refreshed right after a change */
 const flush=()=>{if(tmr){commit()}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});addEventListener('pagehide',flush);
 /* ---------- cloud sync (web version only) ---------- */
@@ -1160,7 +1160,9 @@ main.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
 const FB={apiKey:'AIzaSyBZlQxYvHfwhFYRzJNVyeJaj9z58gFs8XU',authDomain:'nebu-11.firebaseapp.com',projectId:'nebu-11',storageBucket:'nebu-11.firebasestorage.app',messagingSenderId:'577190014233',appId:'1:577190014233:web:6c05b51a8ab7cfd518e988'};
 const fbOn=()=>!!(FB.apiKey&&window.firebase&&/^https?:/.test(location.protocol)&&!(window.claude&&window.claude.use));
 let fbApp=null;
-function fbInit(){if(!fbApp){fbApp=firebase.initializeApp(FB);try{firebase.firestore().enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}}return fbApp}
+function fbInit(){if(!fbApp){fbApp=firebase.initializeApp(FB);
+  /* Firestore's own offline storage is turned off: it broke on some phones (INTERNAL ASSERTION FAILED). Nebu keeps its own copy on the device instead. */
+  try{if(!localStorage.getItem('nebuIdbCleared')&&indexedDB.databases){indexedDB.databases().then(l=>{l.forEach(d=>{if(d.name&&/^firestore\//.test(d.name))indexedDB.deleteDatabase(d.name)});localStorage.setItem('nebuIdbCleared','1')}).catch(()=>{})}}catch(e){}}return fbApp}
 const fbUser=()=>new Promise(res=>{const un=firebase.auth().onAuthStateChanged(u=>{un();res(u)})});
 function readDocs(qs){let w=null,tx=[];qs.docs.forEach(d=>{const v=JSON.parse(JSON.stringify(d.data()||{}));if(d.id==='wallet')w=v;else if(d.id.startsWith('tx_')&&Array.isArray(v.tx))tx=tx.concat(v.tx)});
   if(!w)return null;const s=load(Object.assign(w,{tx:(w.tx||[]).concat(tx)}));const seen=new Set();s.tx=s.tx.filter(t=>t&&!seen.has(t.id)&&seen.add(t.id));s.tx.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);return{s,w}}
